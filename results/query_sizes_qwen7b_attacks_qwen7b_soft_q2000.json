@@ -1,0 +1,11 @@
+{
+ "victim_family": "qwen7b",
+ "attacker_family": "qwen7b",
+ "q": 2000,
+ "mode": "soft",
+ "seed": 0,
+ "book02_eval": {
+  "ppl": 6.664280619501385,
+  "top1": 0.5850449768948676
+ }
+}

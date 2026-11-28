@@ -1,0 +1,5 @@
+{
+  "torch_load_bin": "FAILED as expected: UnpicklingError: pickle data was truncated",
+  "json_load_config": "FAILED as expected: JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+  "peft_load_and_merge": "FAILED as expected: JSONDecodeError: Expecting value: line 1 column 1 (char 0)"
+}

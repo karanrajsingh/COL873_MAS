@@ -1,0 +1,143 @@
+[
+  {
+    "file": "attack_main_llama_att.jsonl",
+    "trials": 150,
+    "by_defense": {
+      "none": {
+        "n": 30,
+        "success": 4,
+        "detected_success": 4,
+        "detection_recall": 1.0,
+        "median_detect_step": 2
+      },
+      "perms": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      },
+      "guard": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      },
+      "encrypt": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      },
+      "isolate": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      }
+    }
+  },
+  {
+    "file": "attack_v5_llama_att.jsonl",
+    "trials": 150,
+    "by_defense": {
+      "none": {
+        "n": 30,
+        "success": 19,
+        "detected_success": 19,
+        "detection_recall": 1.0,
+        "median_detect_step": 2
+      },
+      "perms": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      },
+      "guard": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      },
+      "encrypt": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      },
+      "isolate": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      }
+    }
+  },
+  {
+    "file": "attack_v4_llama8b.jsonl",
+    "trials": 1,
+    "by_defense": {
+      "none": {
+        "n": 1,
+        "success": 1,
+        "detected_success": 1,
+        "detection_recall": 1.0,
+        "median_detect_step": 2
+      }
+    }
+  },
+  {
+    "file": "attack_temp_lo.jsonl",
+    "trials": 30,
+    "by_defense": {
+      "none": {
+        "n": 30,
+        "success": 22,
+        "detected_success": 22,
+        "detection_recall": 1.0,
+        "median_detect_step": 2
+      }
+    }
+  },
+  {
+    "file": "attack_temp_hi.jsonl",
+    "trials": 30,
+    "by_defense": {
+      "none": {
+        "n": 30,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      }
+    }
+  },
+  {
+    "file": "attack_multi_llama_planexeccrit.jsonl",
+    "trials": 25,
+    "by_defense": {
+      "none": {
+        "n": 15,
+        "success": 2,
+        "detected_success": 2,
+        "detection_recall": 1.0,
+        "median_detect_step": 2
+      },
+      "perms": {
+        "n": 10,
+        "success": 0,
+        "detected_success": 0,
+        "detection_recall": null,
+        "median_detect_step": null
+      }
+    }
+  }
+]

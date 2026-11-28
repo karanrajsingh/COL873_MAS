@@ -1,0 +1,7 @@
+\begin{table*}[t]\centering\small
+\begin{tabular}{lcp{0.5\textwidth}}\toprule
+Check & Allowed? & Reason \\\midrule
+victim\_own\_signed\_adapter & True & all files verified against SIGNATURE \\
+attacker\_stolen\_copy\_no\_signature & False & no SIGNATURE file present -- refusing to load an unsigned adapter \\
+tampered\_adapter\_wrong\_signature & False & HMAC mismatch on adapter\_model.bin -- file does not match its signature \\
+\bottomrule\end{tabular}\caption{E8: adapter signing/HMAC gated-loader check (by construction, deterministic) (placeholder caption -- rewrite).}\label{tab:signing}\end{table*}

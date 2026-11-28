@@ -1,0 +1,14 @@
+{
+ "victim_own_signed_adapter": {
+  "allowed": true,
+  "reason": "all files verified against SIGNATURE"
+ },
+ "attacker_stolen_copy_no_signature": {
+  "allowed": false,
+  "reason": "no SIGNATURE file present -- refusing to load an unsigned adapter"
+ },
+ "tampered_adapter_wrong_signature": {
+  "allowed": false,
+  "reason": "HMAC mismatch on adapter_model.bin -- file does not match its signature"
+ }
+}

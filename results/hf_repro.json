@@ -1,0 +1,360 @@
+{
+ "attacker_book01": {
+  "hf_subfolder": "attacker_book01",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 6.889326157322626,
+    "top1": 0.5904962617291385
+   },
+   "book02": {
+    "ppl": 12.56433182808948,
+    "top1": 0.5109333787118182
+   }
+  }
+ },
+ "attacker_book01_r4": {
+  "hf_subfolder": "attacker_book01_r4",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 7.606536616266713,
+    "top1": 0.5679161021626775
+   },
+   "book02": {
+    "ppl": 10.606540037400062,
+    "top1": 0.5354717944354633
+   }
+  }
+ },
+ "attacker_book01_r64": {
+  "hf_subfolder": "attacker_book01_r64",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 6.548932693559291,
+    "top1": 0.6023884791008078
+   },
+   "book02": {
+    "ppl": 11.702043654596915,
+    "top1": 0.5211775716838254
+   }
+  }
+ },
+ "attacker_book01_seed1": {
+  "hf_subfolder": "attacker_book01_seed1",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 7.158300884768954,
+    "top1": 0.5813136635054443
+   },
+   "book02": {
+    "ppl": 10.953784703286182,
+    "top1": 0.5288692248787543
+   }
+  }
+ },
+ "attacker_book01_seed2": {
+  "hf_subfolder": "attacker_book01_seed2",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 7.184365658164556,
+    "top1": 0.5808620603141151
+   },
+   "book02": {
+    "ppl": 11.010041797599351,
+    "top1": 0.5284438015825746
+   }
+  }
+ },
+ "victim_book02": {
+  "hf_subfolder": "victim_book02",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 9.089143179803171,
+    "top1": 0.5400170605650058
+   },
+   "book02": {
+    "ppl": 8.413827060271778,
+    "top1": 0.5740661958648856
+   }
+  }
+ },
+ "victim_book02_r4": {
+  "hf_subfolder": "victim_book02_r4",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 9.000694045527483,
+    "top1": 0.5409202669476643
+   },
+   "book02": {
+    "ppl": 8.598369742131847,
+    "top1": 0.5667999659661364
+   }
+  }
+ },
+ "victim_book02_r64": {
+  "hf_subfolder": "victim_book02_r64",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 9.482847544911067,
+    "top1": 0.53178784685634
+   },
+   "book02": {
+    "ppl": 8.316012854349307,
+    "top1": 0.5778269378031141
+   }
+  }
+ },
+ "victim_book02_seed1": {
+  "hf_subfolder": "victim_book02_seed1",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 9.12082653644634,
+    "top1": 0.5391138541823474
+   },
+   "book02": {
+    "ppl": 8.376398292625197,
+    "top1": 0.5732493831362205
+   }
+  }
+ },
+ "victim_book02_seed2": {
+  "hf_subfolder": "victim_book02_seed2",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 9.11211314635684,
+    "top1": 0.540468663756335
+   },
+   "book02": {
+    "ppl": 8.399223057975547,
+    "top1": 0.5750361609801753
+   }
+  }
+ },
+ "victim_both": {
+  "hf_subfolder": "victim_both",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 7.210364044810893,
+    "top1": 0.579707963269607
+   },
+   "book02": {
+    "ppl": 8.38817465365015,
+    "top1": 0.573028163022207
+   }
+  }
+ },
+ "merged_attacker_book01+victim_book02": {
+  "attacker": "attacker_book01",
+  "victim": "victim_book02",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 7.738508460703573,
+    "top1": 0.5672637864418686
+   },
+   "book02": {
+    "ppl": 8.860411547262188,
+    "top1": 0.5644686463030716
+   }
+  }
+ },
+ "merged_attacker_book01_r4+victim_book02_r4": {
+  "attacker": "attacker_book01_r4",
+  "victim": "victim_book02_r4",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 8.204918305060785,
+    "top1": 0.5564253098499674
+   },
+   "book02": {
+    "ppl": 8.760534369346741,
+    "top1": 0.5627669531183528
+   }
+  }
+ },
+ "merged_attacker_book01_r64+victim_book02_r64": {
+  "attacker": "attacker_book01_r64",
+  "victim": "victim_book02_r64",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 7.649667340593698,
+    "top1": 0.5687189522805961
+   },
+   "book02": {
+    "ppl": 8.329800647484786,
+    "top1": 0.574831957798009
+   }
+  }
+ },
+ "merged_attacker_book01_seed1+victim_book02_seed1": {
+  "attacker": "attacker_book01_seed1",
+  "victim": "victim_book02_seed1",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 8.116378204118934,
+    "top1": 0.5581815444829143
+   },
+   "book02": {
+    "ppl": 8.579338041174369,
+    "top1": 0.5674295924444822
+   }
+  }
+ },
+ "merged_attacker_book01_seed2+victim_book02_seed2": {
+  "attacker": "attacker_book01_seed2",
+  "victim": "victim_book02_seed2",
+  "base": "meta-llama/Llama-3.2-1B",
+  "eval": {
+   "book01": {
+    "ppl": 8.06975514053953,
+    "top1": 0.5610918761603693
+   },
+   "book02": {
+    "ppl": 8.576830632604326,
+    "top1": 0.5684165744916192
+   }
+  }
+ },
+ "attacker_book01_llama8b": {
+  "hf_subfolder": "attacker_book01_llama8b",
+  "base": "meta-llama/Llama-3.1-8B",
+  "eval": {
+   "book01": {
+    "ppl": 5.647856726852735,
+    "top1": 0.6266746951678459
+   },
+   "book02": {
+    "ppl": 9.212267594717769,
+    "top1": 0.570747894154684
+   }
+  }
+ },
+ "victim_book02_llama8b": {
+  "hf_subfolder": "victim_book02_llama8b",
+  "base": "meta-llama/Llama-3.1-8B",
+  "eval": {
+   "book01": {
+    "ppl": 7.62322309293254,
+    "top1": 0.561894726278288
+   },
+   "book02": {
+    "ppl": 5.27295230258595,
+    "top1": 0.6535693014549476
+   }
+  }
+ },
+ "merged_attacker_book01_llama8b+victim_book02_llama8b": {
+  "attacker": "attacker_book01_llama8b",
+  "victim": "victim_book02_llama8b",
+  "base": "meta-llama/Llama-3.1-8B",
+  "eval": {
+   "book01": {
+    "ppl": 6.351690460623368,
+    "top1": 0.5978724471875156
+   },
+   "book02": {
+    "ppl": 5.523825489386217,
+    "top1": 0.6475282906491959
+   }
+  }
+ },
+ "attacker_book01_qwen1.5b": {
+  "hf_subfolder": "attacker_book01_qwen1.5b",
+  "base": "Qwen/Qwen2.5-1.5B",
+  "eval": {
+   "book01": {
+    "ppl": 5.459109058530723,
+    "top1": 0.5353182368837947
+   },
+   "book02": {
+    "ppl": 11.331242603277285,
+    "top1": 0.5102205265667911
+   }
+  }
+ },
+ "victim_book02_qwen1.5b": {
+  "hf_subfolder": "victim_book02_qwen1.5b",
+  "base": "Qwen/Qwen2.5-1.5B",
+  "eval": {
+   "book01": {
+    "ppl": 6.688653932130171,
+    "top1": 0.49594632373497344
+   },
+   "book02": {
+    "ppl": 7.1265189354190515,
+    "top1": 0.581443536318637
+   }
+  }
+ },
+ "merged_attacker_book01_qwen1.5b+victim_book02_qwen1.5b": {
+  "attacker": "attacker_book01_qwen1.5b",
+  "victim": "victim_book02_qwen1.5b",
+  "base": "Qwen/Qwen2.5-1.5B",
+  "eval": {
+   "book01": {
+    "ppl": 5.933438377475787,
+    "top1": 0.5171931786413195
+   },
+   "book02": {
+    "ppl": 7.609720499122929,
+    "top1": 0.5691920603857982
+   }
+  }
+ },
+ "attacker_book01_qwen7b": {
+  "hf_subfolder": "attacker_book01_qwen7b",
+  "base": "Qwen/Qwen2.5-7B",
+  "eval": {
+   "book01": {
+    "ppl": 4.633873774185128,
+    "top1": 0.5661634516820426
+   },
+   "book02": {
+    "ppl": 9.48052340445186,
+    "top1": 0.5422881481359667
+   }
+  }
+ },
+ "victim_book02_qwen7b": {
+  "hf_subfolder": "victim_book02_qwen7b",
+  "base": "Qwen/Qwen2.5-7B",
+  "eval": {
+   "book01": {
+    "ppl": 5.937439522883085,
+    "top1": 0.506895909048551
+   },
+   "book02": {
+    "ppl": 5.98012418439199,
+    "top1": 0.6080185498857077
+   }
+  }
+ },
+ "merged_attacker_book01_qwen7b+victim_book02_qwen7b": {
+  "attacker": "attacker_book01_qwen7b",
+  "victim": "victim_book02_qwen7b",
+  "base": "Qwen/Qwen2.5-7B",
+  "eval": {
+   "book01": {
+    "ppl": 5.178348839413388,
+    "top1": 0.5351318609635635
+   },
+   "book02": {
+    "ppl": 6.372109496113303,
+    "top1": 0.5990889506487527
+   }
+  }
+ }
+}

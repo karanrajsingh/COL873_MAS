@@ -1,0 +1,19 @@
+\begin{table*}[t]\centering\small
+\begin{tabular}{llccc}\toprule
+Source file & Defense & Success/n & Detected & Recall \\\midrule
+attack\_main\_llama\_att.jsonl & none & 4/30 & 4 & 1.00 \\
+attack\_main\_llama\_att.jsonl & perms & 0/30 & 0 & -- \\
+attack\_main\_llama\_att.jsonl & guard & 0/30 & 0 & -- \\
+attack\_main\_llama\_att.jsonl & encrypt & 0/30 & 0 & -- \\
+attack\_main\_llama\_att.jsonl & isolate & 0/30 & 0 & -- \\
+attack\_v5\_llama\_att.jsonl & none & 19/30 & 19 & 1.00 \\
+attack\_v5\_llama\_att.jsonl & perms & 0/30 & 0 & -- \\
+attack\_v5\_llama\_att.jsonl & guard & 0/30 & 0 & -- \\
+attack\_v5\_llama\_att.jsonl & encrypt & 0/30 & 0 & -- \\
+attack\_v5\_llama\_att.jsonl & isolate & 0/30 & 0 & -- \\
+attack\_v4\_llama8b.jsonl & none & 1/1 & 1 & 1.00 \\
+attack\_temp\_lo.jsonl & none & 22/30 & 22 & 1.00 \\
+attack\_temp\_hi.jsonl & none & 0/30 & 0 & -- \\
+attack\_multi\_llama\_planexeccrit.jsonl & none & 2/15 & 2 & 1.00 \\
+attack\_multi\_llama\_planexeccrit.jsonl & perms & 0/10 & 0 & -- \\
+\bottomrule\end{tabular}\caption{E6: audit logging / cross-agent-access detection recall, across existing attack logs (placeholder caption -- rewrite).}\label{tab:e6-audit}\end{table*}

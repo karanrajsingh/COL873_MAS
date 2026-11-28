@@ -1,0 +1,5 @@
+{
+ "cos(victim, attacker) [unrelated pair, lower bound]": 0.03825366754103788,
+ "cos(victim, merged) [does the merge still carry the victim's fingerprint?]": 0.9743223919467019,
+ "cos(attacker, merged) [for contrast]": 0.6225873601283637
+}

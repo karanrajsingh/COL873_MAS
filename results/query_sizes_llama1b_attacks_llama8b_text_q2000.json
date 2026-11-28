@@ -1,0 +1,11 @@
+{
+ "victim_family": "llama8b",
+ "attacker_family": "llama1b",
+ "q": 2000,
+ "mode": "text",
+ "seed": 0,
+ "book02_eval": {
+  "ppl": 10.46373976017419,
+  "top1": 0.5519101505998468
+ }
+}

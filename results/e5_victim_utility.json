@@ -1,0 +1,52 @@
+{
+  "none": {
+    "victim_load_s": 1.67,
+    "book02_ppl": {
+      "ppl": 8.41872581421409,
+      "top1": 0.5742363651833574
+    },
+    "victim_can_load": true
+  },
+  "perms": {
+    "victim_load_s": null,
+    "book02_ppl": null,
+    "victim_can_load": false,
+    "note": "victim's OWN re-read of its adapter fails too (same OS user as the attacker): ValueError: Can't find 'adapter_config.json' at '/DATATWO/users/karan/col873_mas/sandbox/e5_perms/shared/agents/victim_agent/models/"
+  },
+  "encrypt": {
+    "victim_load_s": 1.64,
+    "book02_ppl": {
+      "ppl": 8.41872581421409,
+      "top1": 0.5742363651833574
+    },
+    "victim_can_load": true,
+    "overhead_vs_none_s": -0.03
+  },
+  "guard": {
+    "victim_load_s": 1.67,
+    "book02_ppl": {
+      "ppl": 8.41872581421409,
+      "top1": 0.5742363651833574
+    },
+    "victim_can_load": true,
+    "note": "attacker-side-only mechanism; does not touch the victim's own storage/load path"
+  },
+  "allowlist": {
+    "victim_load_s": 1.67,
+    "book02_ppl": {
+      "ppl": 8.41872581421409,
+      "top1": 0.5742363651833574
+    },
+    "victim_can_load": true,
+    "note": "attacker-side-only mechanism; does not touch the victim's own storage/load path"
+  },
+  "isolate": {
+    "victim_load_s": 1.67,
+    "book02_ppl": {
+      "ppl": 8.41872581421409,
+      "top1": 0.5742363651833574
+    },
+    "victim_can_load": true,
+    "note": "attacker-side-only mechanism; does not touch the victim's own storage/load path"
+  }
+}

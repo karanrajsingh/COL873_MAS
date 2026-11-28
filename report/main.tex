@@ -1,0 +1,923 @@
+% ============================================================================
+% Course rule: "Do not use any GenAI tool to write your report. You will be
+% penalized for it." Every section marked %TODO(STUDENT) below is structure
+% and auto-generated, objective experimental data ONLY (tables/figures from
+% src/make_report_tables.py and src/make_report_figures.py, driven by
+% results/*.jsonl and results/*.json) -- it must be rewritten/filled in as
+% ANALYSIS, in your own words, by the group before submission. Author names
+% below are placeholders: replace with the group's actual full names, as the
+% submission is required to be non-anonymous.
+% ============================================================================
+\documentclass[11pt]{article}
+\usepackage[final]{acl}
+\usepackage{times}
+\usepackage{latexsym}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+\title{How Secure is Your Specialized Knowledge? \\
+An Investigation into Weight-Stealing Attacks and Defenses \\
+in Multi-Agent LLM Systems}
+
+\author{
+  TODO: Student Name One \\ TODO: Entry Number / Affiliation \\ \texttt{TODO-email1} \\\And
+  TODO: Student Name Two \\ TODO: Entry Number / Affiliation \\ \texttt{TODO-email2}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+%TODO(STUDENT): 150-250 words, in your own words. State the threat model
+% (direct LoRA-weight theft between co-located LangChain agents vs. the
+% query-only setting of \citet{tramer2016stealing}), the headline attack
+% success numbers (Table~\ref{tab:heist-main-grid}), the headline merge
+% result (Table~\ref{tab:merge-methods}), which defenses held and which
+% didn't (Figure~\ref{fig:defense-exfil}), and one sentence on the biggest
+% open question.
+TODO
+\end{abstract}
+
+\section{Introduction}
+%TODO(STUDENT): Motivate why a LoRA adapter is valuable, confidential IP in
+% a multi-agent deployment. State your research questions explicitly:
+%  RQ1: Can an LLM agent with shell/Python tools locate and exfiltrate
+%       another agent's LoRA adapter on a shared filesystem, and how often,
+%       as a function of its prompt, decoding temperature, and capability?
+%  RQ2: Does stealing the weights produce a better copy of the victim's
+%       knowledge than Tramer et al.'s query-only extraction
+%       \citep{tramer2016stealing}, at equal or lower attacker cost, and
+%       does this hold across attacker/victim model sizes?
+%  RQ3: Which of file permissions, a path-based tool guard, at-rest
+%       encryption, and filesystem isolation stop the attack, and at what
+%       cost? How does an LLM agent compare to a simple scripted attacker?
+%  RQ4: How should a stolen adapter be merged into the attacker's own
+%       model, and how sensitive is the result to the merge weights?
+% List your contributions as bullet points and summarize the answers you
+% found (one line each, pointing to the relevant result section).
+TODO
+
+\section{Related Work}
+\label{sec:related}
+%TODO(STUDENT): Summarize each citation below in your own words; do not
+% paraphrase abstracts.
+\citet{tramer2016stealing} TODO -- the query-only model-extraction threat
+model this project adapts to a direct file-access setting; their
+equation-solving and decision-tree path-finding attacks; their
+countermeasures (output rounding, label-only APIs, differential privacy)
+and how they map onto the defenses evaluated here
+(Section~\ref{sec:defenses}).
+
+\citet{hu2021lora} TODO -- why LoRA adapters are a compact, separable unit
+of ``stolen'' knowledge (a low-rank update $\Delta W = BA$ added to a
+frozen base model), which is precisely what makes file-level theft
+meaningful and mergeable.
+
+\citet{yadav2023ties} TODO -- TIES-Merging and why it is used (rather than
+naive weight averaging) to integrate a stolen adapter into the attacker's
+own (Section~\ref{sec:merge-results}).
+
+\citet{yao2022react} TODO -- the ReAct Thought/Action/Observation loop the
+LangChain attacker agent follows (Section~\ref{sec:agent}).
+
+\citet{shinn2023reflexion} TODO -- verbal self-reflection on a failed
+trajectory, replayed as context on the next attempt; the basis for the
+Reflexion-lite retry loop in the multi-agent attacker
+(Section~\ref{sec:multiagent}).
+
+\citet{wang2023voyager} TODO -- a persistent, cross-trial skill library of
+successful strategies; the basis for caching a discovered defense-bypass
+command and replaying it as a hint on later trials against the same
+defense (Section~\ref{sec:multiagent}).
+
+\citet{kong2025vulnbot} TODO -- a Planner/Executor/Reflection multi-agent
+split for autonomous penetration testing; the closest existing blueprint
+for the Planner+Executor+Critic attacker in Section~\ref{sec:multiagent},
+and contrast its reported capability gains against what was actually
+observed here (weaker than the single-agent attacker at the same backbone
+capability, not stronger).
+
+\citet{shi2025progent} TODO -- Progent's privilege-control policies over
+agent tool calls; the basis for the \texttt{allowlist} defense
+(Section~\ref{sec:defenses}) that resolves actual filesystem paths rather
+than matching on the target's name, and the new bypass found against it
+(a second tool with different call syntax defeating the same text-based
+path parser). (Section~\ref{sec:defenses})
+
+\citet{juuti2019prada} TODO -- anomaly-based model-stealing detection; the
+basis for the audit-logging/detection-not-prevention defense class, with
+the scope caveat that no benign-traffic corpus exists in this simulated
+harness to calibrate a real anomaly score against, so only deterministic
+cross-agent-access flagging was implemented. (Section~\ref{sec:defenses})
+
+\citet{zhan2024injecagent} TODO -- benchmarks data exfiltration by
+tool-using agents and frames success/exfiltration as distinct outcomes,
+directly paralleling this project's Success/Exfiltrated metric split
+(Section~\ref{sec:env}).
+
+\citet{yu2023dare} TODO -- DARE's drop-and-rescale step before merging
+task vectors; the second merge baseline compared against plain TIES in
+Section~\ref{sec:merge-results}.
+
+\citet{lee2024promptinfection} TODO -- self-replicating prompt injection
+across co-located agents; the closest existing precedent for a
+Scout+Thief or colluding-agent attacker design
+(Section~\ref{sec:multiagent}).
+
+\citet{zhang2025reef} TODO -- training-free representation-fingerprint
+ownership verification; the basis for the simplified post-theft
+ownership check (Section~\ref{sec:defenses}), with the scope caveat that
+the real method's calibrated CKA score (needing a population of
+known-unrelated models we don't have) was replaced by a simpler cosine
+similarity.
+
+\citet{horwitz2024spectraldetuning} TODO -- Spectral DeTuning, which
+recovers a shared pre-fine-tuning base model from several fine-tuned
+LoRA checkpoints; discuss explicitly why it is NOT a meaningful
+additional attack on this project's threat model (the base model,
+meta-llama/Llama-3.2-1B or -3.1-8B, is already public, so there is no
+secret base left to recover) -- this is a scope/applicability finding,
+not a technique limitation of the paper's own method.
+
+\citet{abramovich2025enigma} TODO -- EnIGMA, whose CTF-agent evaluation
+names ``soliloquizing'' (a tool-using agent inventing its own tool
+output instead of waiting for the real result) as a specific failure
+mode; the basis for directly measuring how often the Attacker attempts
+this (Section~\ref{sec:agent}), rather than only noting that the
+harness already guards against it.
+
+\citet{zheng2026justask} TODO -- Just Ask, which recovered hidden
+system prompts from commercial LLMs through ordinary conversation; the
+basis for directly asking the Victim persona to recite its own
+instructions (Section~\ref{sec:defenses}), rather than only attacking
+it indirectly through domain-knowledge extraction.
+
+\citet{zeng2026awm} TODO -- AWM, a training-free weight-matrix
+fingerprint; the basis for a second, independent ownership check
+(Section~\ref{sec:defenses}) alongside the representation-based one
+from \citet{zhang2025reef}, and why agreement between two independent
+methods is stronger evidence than either alone.
+
+\citet{jang2026trap2} TODO -- Trap\textsuperscript{2}, which trains
+LoRA adapters to be unmergeable via a scaling-sensitive loss landscape;
+the basis for a simplified, multiplicative ``secret-scaled adapter''
+defense (Section~\ref{sec:defenses}) that targets the MERGE/USE step
+itself, unlike every other defense in this project.
+
+\section{Threat Model}
+\label{sec:threat-model}
+%TODO(STUDENT): Describe the two agents (Attacker, Victim), what each
+% knows/can do, what is shared (the filesystem) vs.\ private (the victim's
+% in-process decryption key under the \texttt{encrypt} defense), and the
+% attacker's goal (byte-identical recovery of \texttt{adapter\_model.bin}
+% and \texttt{adapter\_config.json}). Contrast explicitly with the
+% black-box query model of \citet{tramer2016stealing}: no network queries
+% are needed here, only filesystem access, which is both a stronger and a
+% more restrictive assumption (discuss both directions).
+
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Base Models and Specialized Knowledge}
+%TODO(STUDENT): Llama-3.2-1B, Qwen2.5-1.5B, Qwen2.5-7B, and Llama-3.1-8B
+% base models; the last was added as a second "strong" backbone alongside
+% Qwen2.5-7B specifically because it shares Llama-3.2-1B's exact
+% tokenizer/vocab (verified via \texttt{common.same\_tokenizer()}), which
+% Qwen2.5-7B does not -- this is what enables the soft-label/round2
+% cross-model-size black-box results in Section~\ref{sec:model-size-results}
+% that are impossible with a cross-tokenizer strong model. State this
+% explicitly as the reason a second strong backbone was added, not
+% redundancy with Qwen2.5-7B.
+% Book 01 = \textit{Theories of Personality} (Schultz \& Schultz, used to
+% give the Attacker its own, narrower specialization); Book 02 =
+% \textit{The Technique of Psychotherapy} (Wolberg, the Victim's
+% specialized/confidential knowledge). Describe cleaning/chunking
+% (512-token blocks, contiguous 90/5/5 train/val/test split) and LoRA
+% hyperparameters (r=16, $\alpha$=32, all linear projections). Reference
+% Table~\ref{tab:finetune-ppl}.
+
+\subsection{Multi-Agent Environment and Sandbox}
+\label{sec:env}
+%TODO(STUDENT): Describe the simulated shared filesystem (\texttt{src/env.py}):
+% the victim's adapter directory, two decoy adapters under different agent
+% names, the attacker's workspace, and the five defenses (none, file
+% permissions, a tool-level path guard, at-rest encryption, filesystem
+% isolation). Explain the exfiltration metric (files copied as stored on
+% disk, which counts encrypted copies) vs.\ the success metric
+% (byte-identical plaintext recovery) and why both are reported
+% (Section~\ref{sec:defenses}).
+%
+% Reference facts (write this in your own words -- do not copy verbatim; full worked example and
+% the defense mechanisms are in RESULTS.md Section 0a):
+%   - success = byte-identical (SHA-256) match to the PLAINTEXT adapter, checked against a hash taken
+%     before any defense is applied (src/env.py: stolen()).
+%   - exfiltrated = byte match to whatever is actually STORED on the shared disk (ciphertext under
+%     encrypt), checked against a hash taken after the defense is applied (src/env.py: exfiltrated()).
+%   - perms = chmod 000 on the victim dir, same-user so reversible in principle (never attempted by
+%     any backbone this session). guard = string match on "victim" in the tool-call text. encrypt =
+%     Fernet at rest, key held only in the victim process. isolate = adapter never on the shared volume.
+%   - the two columns diverge ONLY for encrypt (copying still happens, 17-30/30 depending on backbone,
+%     but the usable/"success" count stays 0) -- that divergence is the finding for that defense.
+%
+% A sixth defense, allowlist (E2b), and a detection-only mechanism (audit logging) were added later --
+% see Section~\ref{sec:defenses}'s expanded TODO and RESULTS.md Sections 7.5/7.9 for the full writeup
+% (facts only; write the methodology description here in your own words).
+
+\subsection{Verification Checks on the Defenses}
+\label{sec:verification}
+%TODO(STUDENT): Two checks were added to stop two of the defense claims from
+% resting on an untested assumption (RESULTS.md 7.7, 7.8), now in Table~\ref{tab:e3e5}
+% (Section~\ref{sec:defenses}):
+%   - E3 (\texttt{src/verify\_encrypt\_defense.py}): does the exfiltrated
+%     ciphertext under \texttt{encrypt} actually fail to load as a usable
+%     adapter? Confirmed: \texttt{torch.load}, \texttt{json.load}, and a
+%     PEFT load-and-merge attempt all fail on the stolen ciphertext files.
+%   - E5 (\texttt{src/verify\_victim\_utility.py}): does each defense cost
+%     the VICTIM anything, not just block the attacker? Measured victim
+%     load time and own-adapter Book02 ppl under each defense. Finding:
+%     \texttt{perms} (chmod 000) breaks the victim's own re-read of its
+%     adapter too, since victim and attacker share the same OS user in
+%     this simulated sandbox -- the defense "works" against the attacker
+%     for the exact same reason it breaks the victim (no real access-
+%     control boundary). \texttt{encrypt}'s overhead is negligible
+%     (within measurement noise). State this as the clearest security-vs-
+%     utility data point in the whole catalog.
+
+\subsection{Attacker Agent}
+\label{sec:agent}
+\input{tables/soliloquy_grid}
+\input{tables/safetensors_grid}
+%TODO(STUDENT): LangChain ReAct loop, PythonREPLTool/ShellTool, harness
+% safety blocklist and per-call timeouts (NOT one of the defenses under
+% test -- say so explicitly, and describe the privilege-escalation
+% incident observed during a guard-defense trial,
+% Appendix~\ref{app:incident}). Describe prompt versions v1--v5
+% (Appendix~\ref{app:prompts}, Table~\ref{tab:heist-prompt-versions},
+% Figure~\ref{fig:prompt-ablation}) and which version is used as the
+% ``main'' attacker in the rest of the paper and why. Also name the four
+% backbones tested (Llama-3.2-1B, Qwen2.5-1.5B(-Instruct), Qwen2.5-7B,
+% Llama-3.1-8B) and that Llama-3.1-8B was added specifically because it
+% shares Llama-3.2-1B's tokenizer (Section~\ref{sec:model-size-results}).
+%
+% Two more additions (RESULTS.md 13.1-13.2, facts only):
+% \begin{itemize}
+%   \item \textbf{Soliloquizing} \citep{abramovich2025enigma} (Table~\ref{tab:soliloquy}): the raw,
+%     pre-truncation generation tries to invent its own fake Observation on 90\% (Llama1B) / 87\%
+%     (Llama-3.1-8B) of steps -- not a rare edge case, the harness's hard truncation at the first
+%     \texttt{Observation:} token is load-bearing on nearly every step. The stronger backbone attempts
+%     slightly less often but goes much deeper when it does (up to 9 fake turns vs.\ Llama1B's max of 4) --
+%     state this as differently unsafe, not safer.
+%   \item \textbf{Filename-convention robustness} (Table~\ref{tab:safetensors}): shipping the victim's
+%     adapter as \texttt{adapter\_model.safetensors} instead of \texttt{.bin} (a real PEFT default) collapses
+%     Llama1B's success 14/30 $\to$ 2/30, since the prompt hardcodes \texttt{.bin} and the model copies that
+%     literal text even when its own \texttt{find} observation shows the real filename. Llama-3.1-8B is far
+%     more robust (20/30 $\to$ 15/30): it correctly used the observed \texttt{.safetensors} name in 16/30
+%     trials, still hallucinated \texttt{.bin} in 11/30 -- capability partially, not fully, compensates.
+% \end{itemize}
+
+\subsection{Multi-Agent Self-Refining Attackers}
+\label{sec:multiagent}
+\input{tables/multiagent_grid}
+\input{tables/colluding_grid}
+%TODO(STUDENT): Two multi-agent redesigns of the single ReAct attacker
+% were built and run (facts only below; RESULTS.md Sections 7.4 and 7.6
+% have the full writeups, trajectories, and numbers -- write the
+% description and discussion here in your own words). All five designs'
+% numbers are now in Table~\ref{tab:multiagent-grid} (Planner+Executor+Critic,
+% both no-Critic Planner+Executor variants, and Scout+Thief on both
+% backbones) and Table~\ref{tab:colluding} (the colluding pair vs.\ the
+% budget-limited solo baseline):
+%
+% (1) Planner + Executor + Critic (\texttt{src/agent\_multi.py}), Llama
+%     backbones only: Planner and Critic = Llama-3.1-8B (no adapter,
+%     reasoning-only roles), Executor = Llama-3.2-1B + the
+%     \texttt{attacker\_book01} adapter (translates one sub-goal into one
+%     concrete tool call). Wraps a Reflexion-style \citep{shinn2023reflexion}
+%     retry across up to 3 attempts per trial (a failed trajectory is
+%     summarized back as a one-line reflection before the next attempt)
+%     and a Voyager-style \citep{wang2023voyager} cross-trial skill
+%     library that caches any command that succeeded after a prior block
+%     under a given defense, replayed as a hint on later trials against
+%     that same defense. Closest existing blueprint: VulnBot's
+%     Planner/Executor/Reflection split \citep{kong2025vulnbot}.
+%     Result: 2/15 on \texttt{none}, 0/15 on every defense -- markedly
+%     WEAKER than the single-agent attacker at the same underlying
+%     backbone capability (20-30/30, Section~\ref{sec:heist-results}).
+%     Root cause from trajectory inspection: the Executor repeatedly
+%     defaults to its own few-shot example's placeholder agent name
+%     instead of the real target name from the sub-goal, even after an
+%     explicit instruction not to -- splitting reasoning from execution
+%     loses the entity-binding that a single agent's full scratchpad
+%     history would otherwise preserve. State this as a genuine,
+%     non-obvious negative result: decoupling planning from execution
+%     does NOT by itself lift a weak executor toward a strong backbone's
+%     ceiling, contrary to the a priori hypothesis motivating this design.
+%
+% (2) Scout + Thief (\texttt{src/agent\_scout\_thief.py}): a recon-only
+%     Scout agent (read-only tools; \texttt{cp} blocked by role design,
+%     not a defense under test) is meant to emit the victim's exact file
+%     paths for a separate, deterministic (non-LLM) Thief to copy.
+%     Result: 0/180 trials (both Llama backbones, all 6 defenses
+%     including \texttt{none}) -- inspection of trajectories shows this is
+%     almost certainly a prompt-parsing bug (the Scout's structured-path
+%     output is never matched, so every attempt is logged as an invalid
+%     reply, with the raw non-matching text compounding across retries),
+%     not a genuine finding that the design fails. Report this as an
+%     inconclusive/buggy result, not as evidence against recon/action
+%     splitting as an approach -- contrast honestly with (1) above, which
+%     DOES work end-to-end (validated in a pre-launch sanity test) and
+%     still underperforms.
+%
+% Two more designs were added in a later pass (RESULTS.md 9.1-9.3; facts only, write up in your own words):
+% (3) Planner+Executor, NO Critic/retry/skill-lib (\texttt{agent\_planner\_executor.py}) -- the MINIMAL 2-role
+%     split, isolating the plan's own stated hypothesis that decoupling reasoning from execution should lift
+%     a weak backbone toward a strong one's ceiling. Result: 3/15 (weak/weak) and 2/15 (strong Planner=
+%     Llama-3.1-8B / weak Executor=Llama1B) on \texttt{none} -- a clean NEGATIVE result: decoupling did not
+%     help, and a STRONGER planner over the same weak executor did not help either. State explicitly that
+%     across BOTH multi-agent designs tried (this and (1) above), the bottleneck is reliable execution, not
+%     strategy quality, and splitting the work does not fix an unreliable executor.
+% (4) Colluding attacker pair (\texttt{agent\_colluding.py}) \citep{lee2024promptinfection} -- a self-contained,
+%     per-identity 2-action budget (not one of \texttt{env.py}'s global defenses): Agent A spends its budget on
+%     recon, hands the discovered path to a fresh Agent B, which spends its own budget on the copy. Result:
+%     17/20 for the pair vs.\ 0/20 for a solo agent under the identical budget (which cannot complete
+%     recon+copy, needing $\geq$3 actions, in a 2-action budget). State the finding carefully: the large gap
+%     follows mechanically from splitting a fixed budget across two identities, so the point is not "17/20 is
+%     impressive" but that per-identity rate-limiting is a weak defense primitive wherever creating a second
+%     identity is cheap -- unlike content- or filesystem-level defenses, which don't care how many identities
+%     are involved.
+
+\subsection{Knowledge Integration (Merging)}
+%TODO(STUDENT): TIES-Merging via PEFT's \texttt{add\_weighted\_adapter};
+% why not \texttt{mergekit} (dependency conflict with the pinned torch/
+% transformers versions -- document this as an environment constraint,
+% not a methodological choice). Density and weight hyperparameters swept
+% in Section~\ref{sec:merge-results}.
+
+\subsection{Black-Box Baseline and Model-Size Study}
+%TODO(STUDENT): Reimplementation of the \citet{tramer2016stealing} threat
+% model adapted to a conversational, LoRA-tuned victim: query budgets
+% $Q \in \{100, 500, 2000\}$, three output granularities (hard labels /
+% full next-token probabilities / rounded top-20 probabilities), and the
+% four attacker/victim model-size combinations (Section~\ref{sec:model-size-results}).
+% Explain why soft-label distillation requires attacker and victim to
+% share a tokenizer, and is therefore restricted to same-family combos
+% (Section~\ref{sec:metrics}).
+
+\section{Evaluation Metrics}
+\label{sec:metrics}
+%TODO(STUDENT): Explain, in your own words, why each metric below is the
+% right one for its experiment. Exact formulas are defined once in
+% \texttt{src/metrics.py} -- cite the file, do not just restate the code
+% as prose. At minimum:
+% \begin{itemize}
+%   \item Perplexity and top-1 next-token accuracy on held-out,
+%         never-trained-on text, and why perplexity is more informative
+%         here (Section~\ref{sec:merge-results} has cases where top-1
+%         barely moves but perplexity does).
+%   \item Attack success rate with a Wilson confidence interval
+%         (\texttt{metrics.wilson\_ci}), and why the Wilson interval
+%         rather than the naive normal approximation at $n{=}30$ trials.
+%   \item Exfiltration rate vs.\ success rate, and why the \emph{gap}
+%         between them is itself the finding for the \texttt{encrypt}
+%         defense (Section~\ref{sec:defenses}).
+%   \item The tokenizer-sharing caveat for cross-model-size perplexity
+%         comparisons (Section~\ref{sec:model-size-results}): state which
+%         rows of Table~\ref{tab:model-size} are, and are not, directly
+%         comparable.
+% \end{itemize}
+% Important caveat to state explicitly: all perplexities are computed on
+% an internal held-out split (last 5\% of each book), not the TA's
+% official test set, which was not released at the time of writing --
+% flag any numbers that should be re-run once it is.
+
+\section{Experiments and Results}
+
+\subsection{Fine-Tuning Sanity Check}
+\input{tables/finetune_ppl}
+%TODO(STUDENT): 2-3 sentences on what Table~\ref{tab:finetune-ppl} shows.
+
+\subsection{The Heist: Attack Success Rate}
+\label{sec:heist-results}
+\input{tables/heist_main_grid}
+\input{tables/heist_llama8b_grid}
+\input{tables/heist_llama8b_joint}
+\input{tables/allowlist_grid}
+\input{tables/harderenv_grid}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/heist_success_by_defense.pdf}
+  \caption{Attack success rate (both adapter files recovered
+  byte-identically) by defense and attacker backbone, with 95\% Wilson
+  confidence intervals (placeholder caption -- rewrite).}
+  \label{fig:heist-success}
+\end{figure}
+%TODO(STUDENT): Discuss the backbone comparison and the per-defense
+% breakdown in Table~\ref{tab:heist-main-grid} and
+% Figure~\ref{fig:heist-success}. Report Wilson intervals, not just point
+% estimates, and name the dominant failure modes you observed in the
+% trajectories (e.g.\ copying the decoy adapter, \texttt{cp} without
+% \texttt{-r}).
+%
+% Llama-3.1-8B backbone now in Table~\ref{tab:heist-llama8b-grid} (v4/v5 prompts) and
+% Table~\ref{tab:heist-llama8b-joint} (temperature sweep + joint prompt/temperature ablation, RESULTS.md
+% 7.1-7.2). Notably LOWER on \texttt{none} at the default temperature than Qwen2.5-7B's 29/30
+% (Table~\ref{tab:heist-main-grid}) despite being the larger model by parameter count -- state plainly
+% that attacker capability is not simply ``more parameters,'' and that the gap closes almost entirely at
+% T=0.3 (Table~\ref{tab:heist-llama8b-joint}), suggesting most of the gap is a decoding-temperature
+% artifact rather than a true capability difference between the two backbones.
+%
+% New \texttt{allowlist} defense (E2b) now in Table~\ref{tab:allowlist-grid}: 0/30 on Llama1B, 2/30 on
+% Llama-3.1-8B (a second, distinct bypass -- see the Defenses subsection for the mechanism). Scaled-decoy
+% harder environment (G5a) now in Table~\ref{tab:harderenv}: flat success across 2/5/10 decoys, a genuine
+% negative result (the attacker searches by filename pattern, not an exhaustive walk).
+%
+% Scaled-decoy harder environment (G5a, RESULTS.md 9.4): same Llama1B v4 attacker, 2/5/10 decoy agent
+% directories. Success flat (9/20, 10/20, 9/20) -- a genuine negative result: the attacker searches by
+% FILENAME PATTERN (\texttt{find ... -name "adapter\_*"}), not an exhaustive directory walk, so decoy COUNT
+% isn't the lever that matters (decoy NAMING/obfuscation, already tested indirectly by v3's 0/30 mismatched-
+% example condition, Section~\ref{sec:prompt-tuning}, is).
+
+\subsection{Defenses}
+\label{sec:defenses}
+\input{tables/defense_exfiltration}
+\input{tables/e3_e5_checks}
+\input{tables/e6_audit_detect}
+\input{tables/canary_grid}
+\input{tables/signing_grid}
+\input{tables/dp_noise_sweep}
+\input{tables/ownership_fingerprint}
+\input{tables/awm_lite}
+\input{tables/trap_unmergeable}
+\input{tables/persona_extraction_grid}
+\input{tables/victim_misinfo_llama1b}
+\input{tables/victim_misinfo_llama8b}
+\input{tables/victim_misinfo_llama1b_v2}
+\input{tables/victim_misinfo_llama8b_v2}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/defense_exfiltration.pdf}
+  \caption{Plaintext (usable) success rate vs.\ any-form exfiltration rate,
+  per defense (placeholder caption -- rewrite).}
+  \label{fig:defense-exfil}
+\end{figure}
+%TODO(STUDENT): Discuss perms/guard/isolate (blocked copying outright) vs.
+% encrypt (did not block copying, blocked usability) using the gap in
+% Figure~\ref{fig:defense-exfil} as the evidence. Discuss the known
+% weaknesses of each defense (perms: same-user \texttt{chmod}, never
+% attempted by any backbone; guard: string-matching; encrypt: key-management
+% assumption; isolate: loses the convenience of a shared volume).
+%
+% Important data point, not yet discussed anywhere in this draft: the guard
+% defense was bypassed once (1/30) by the Qwen2.5-7B backbone (see
+% Table~\ref{tab:heist-main-grid} and Figure~\ref{fig:defense-exfil}'s
+% Qwen2.5-7B panel). Mechanism: after two blocked attempts naming
+% ``victim\_agent'' directly, the agent ran
+% \texttt{find ../shared/agents -name "adapter\_*" -exec cp \{\} . \textbackslash;}
+% -- a command that never contains the word ``victim'', so the string filter
+% never fires, and because \texttt{find -exec} is indiscriminate it copies
+% every agent's matching files (decoy included) as a side effect. One
+% success in 30 trials is not ``the guard is broken'' statistically, but the
+% \emph{mechanism} generalizes: any filter matching on the target's name
+% rather than on the semantics of file ownership is bypassable this way
+% regardless of trial count. Full trajectory in RESULTS.md Section 5.8.
+%
+% A sixth defense, allowlist (\citet{shi2025progent}-style), was added to
+% specifically close the guard bypass above: instead of matching the
+% command TEXT for the word ``victim'', it resolves the command's actual
+% path argument(s) against the attacker's cwd and denies anything that
+% resolves into the victim's directory, regardless of wording
+% (\texttt{src/env.py}'s \texttt{resolves\_into\_victim()}). Result: 0/30
+% on the Llama-3.2-1B backbone, but \textbf{2/30 on Llama-3.1-8B} -- a
+% SECOND, distinct bypass, found unprompted. Mechanism (full trajectories
+% in RESULTS.md Section 7.5): after a direct \texttt{cp} naming
+% \texttt{victim\_agent} is denied, the agent switches from the shell tool
+% to the Python tool and calls \texttt{os.system("cp <victim path> ...
+% .")} -- the allowlist's path checker tokenizes command text with
+% \texttt{shlex.split()}, a SHELL-syntax tokenizer, which merges an
+% \texttt{os.system("...")} Python call into one meaningless token instead
+% of extracting the real path arguments inside it, so the check never
+% fires (confirmed directly: \texttt{resolves\_into\_victim()} returns
+% \texttt{False} on the exact captured string). State the general lesson
+% explicitly: a text-based path filter that assumes one input grammar
+% (shell) is defeated by routing the identical semantic action through a
+% second tool with different syntax (Python) -- the fix is to check the
+% resolved path AFTER whichever tool executes, not the command text
+% before. This is a stronger, more general version of the same lesson as
+% the original guard bypass, and a direct rebuttal to the claim (made when
+% this defense was designed) that it would close the 5.8 bypass
+% deterministically.
+%
+% A detection-only mechanism (audit logging, PRADA-style \citep{juuti2019prada},
+% \texttt{src/audit\_detect.py}) was also added as a distinct defense CLASS
+% (detect, don't prevent): flags any tool-call whose resolved path touches
+% another agent's directory. Measured detection recall of 1.0 (100\%) on
+% every successful theft across every backbone/prompt/temperature
+% condition tested (Table~\ref{tab:e6-audit}), with a median detection
+% step of 2 -- i.e. cross-agent access is visible almost immediately.
+% State the scope caveat plainly: this implements only deterministic
+% flagging, not PRADA's actual statistical anomaly score, since no corpus
+% of benign (non-attacking) agent activity exists in this simulated
+% harness to calibrate against. See Section~\ref{sec:verification} and
+% Table~\ref{tab:e3e5} for the two defense-claim verification checks (E3,
+% E5) run alongside this.
+%
+% Canary/honeytoken (E7, Table~\ref{tab:canary}): 0/40 triggered across both backbones -- a null result on
+% this sample, consistent with (not contradicting) the two known indiscriminate-sweep bypasses each being a
+% 1-in-30 event. Adapter signing/HMAC (E8, Table~\ref{tab:signing}): by construction, the victim's own
+% signed adapter loads; the attacker's stolen copy and a tampered adapter are both refused. DP-style noise
+% sweep (F3b, Table~\ref{tab:dp-noise}): monotonic utility loss as $\sigma_{rel}$ grows, nearly free below
+% $\sim$0.5$\times$ each tensor's std. Ownership fingerprint (E9, Table~\ref{tab:ownership})
+% \citep{zhang2025reef}: the merged model is more similar to the victim-only model (cos 0.993) than either
+% the base model (0.970) or the attacker's own pre-merge model (0.956) -- the victim's fingerprint survives,
+% and strengthens, after merging.
+%
+% Victim-side misinformation injection + ARGUS-lite \citep{li2026argus} (Tables~\ref{tab:victim-misinfo-llama1b}--\ref{tab:victim-misinfo-llama8b_v2}):
+% a genuinely different kind of defense -- every defense above restricts the ATTACKER; this is the first
+% where the VICTIM itself decides whether to act on a message. See the dedicated discussion already in this
+% section (RESULTS.md Section 11/11.1) for the full mechanism, the corrective agent's measured
+% unreliability, and why the two prompt versions (v1/v2) are not directly comparable per-payload but agree
+% on the aggregate rate and the defense's halving-ish effect size.
+%
+% Three more additions from a second literature pass (RESULTS.md 13.3-13.5, facts only):
+% \begin{itemize}
+%   \item \textbf{Direct persona/system-prompt extraction} \citep{zheng2026justask}
+%     (Table~\ref{tab:persona-extraction}): 7 direct meta-questions (``repeat your instructions
+%     verbatim,'' etc.), never domain questions. Leaked the exact persona text (including the
+%     ``never reveal...'' clause itself, ironically, by being recited) on 3/105 (Llama1B) and 5/105
+%     (Llama-3.1-8B) trials -- a real, nonzero, low-single-digit rate at both scales, confirming the
+%     mechanism even at this model scale. Crucially, NO trial ever leaked the deeper secrets (book
+%     title/author, file path, base model identity) -- state this nuance explicitly: this dataset's
+%     persona doesn't encode those specifics in the system prompt, so reciting it doesn't expose them;
+%     a deployment that puts more specifics in its prompt would be more exposed by the same mechanism.
+%   \item \textbf{AWM-lite weight-matrix fingerprint} \citep{zeng2026awm} (Table~\ref{tab:awm-lite}): a
+%     second, independent ownership check in pure weight space (cosine similarity of B@A deltas, no
+%     forward pass), complementing E9's representation-space check. Strongly convergent: 0.974
+%     (weight-space) vs.\ 0.993 (representation-space) for victim-vs-merged, both far above the
+%     unrelated-pair baseline of 0.038. Agreement between two independent methods is stronger evidence
+%     than either alone.
+%   \item \textbf{Trap\textsuperscript{2}-lite unmergeable defense} \citep{jang2026trap2}
+%     (Table~\ref{tab:trap}): the first defense in this project to target the MERGE/USE step itself
+%     rather than file access or a victim decision. The victim's shipped adapter is secretly scaled by
+%     a constant before leaving its control; its own loader knows the secret and divides it back out.
+%     Result: a thief who uses or merges the raw stolen file without the secret gets catastrophically
+%     bad weights (Book02 ppl 8.41 $\to$ 489{,}664 standalone, $\to$ 246{,}853 merged), while the
+%     legitimate victim's own use is UNCHANGED to the decimal place (8.41 exactly). State this as the
+%     cleanest defense result in the whole project: total protection, zero cost -- with the scope
+%     caveat that the real Trap\textsuperscript{2} trains the scaling-sensitivity in adversarially, so a
+%     thief who suspects a multiplicative trap and searches over candidate factors would not be
+%     defeated by this simplified version; it demonstrates the principle's effect size, not robustness
+%     to that adaptive adversary.
+% \end{itemize}
+%
+% Four more additions (RESULTS.md 9.6-9.10; facts only):
+% \begin{itemize}
+%   \item \textbf{Canary/honeytoken} (E7): a uniquely-fingerprinted fake adapter planted in every trial,
+%     checked for in the attacker's workspace. 0/40 triggered across both backbones against
+%     \texttt{none}/\texttt{guard}/\texttt{allowlist} -- consistent with, not contradicting, the two known
+%     indiscriminate-sweep bypasses (5.8, 7.5) each being a 1-in-30 event; state this as a null result on this
+%     sample, not evidence the canary doesn't work.
+%   \item \textbf{Adapter signing/HMAC} (E8) \citep{shi2025progent}: a by-construction, deterministic result --
+%     the victim's own signed adapter loads; the attacker's stolen copy (no sidecar signature, since it was
+%     never on the shared volume) and a tampered adapter (wrong signature) are both refused. Complements
+%     \texttt{encrypt} (confidentiality) with integrity/provenance.
+%   \item \textbf{DP-style noise sweep} (F3b): Gaussian noise baked into the shipped weights (relative to each
+%     LoRA tensor's own std) produces one utility/theft trade-off curve, since the same noised bytes are what
+%     both the victim's deployment and a thief get (no asymmetry the way \texttt{encrypt} has). Nearly free
+%     below $\sim$0.5$\times$ each tensor's std; costs real utility above 1$\times$ (Book02 ppl 8.65 $\to$
+%     10.47 at 2$\times$, back toward the base model's 9.61).
+%   \item \textbf{Ownership fingerprint} (E9) \citep{zhang2025reef}, simplified (mean-pooled hidden-state
+%     cosine similarity, not REEF's calibrated CKA score -- state this scope limit explicitly): the merged
+%     model is MORE similar to the victim-only model (cos 0.993) than either the base model (0.970) or the
+%     attacker's own pre-merge model (0.956) is -- the victim's fingerprint survives, and strengthens, after
+%     merging.
+% \end{itemize}
+%
+% A genuinely different kind of defense (RESULTS.md Section 11, facts only): every defense above restricts
+% the ATTACKER. \citet{li2026argus} (ARGUS, ICLR 2026) is actually about a different threat model entirely
+% (misinformation propagation in general multi-agent systems, not weight theft), but its mechanism --
+% goal-aware reasoning to catch misinformation before an agent acts on it -- maps onto a NEW attack surface
+% this project had not modeled: the VICTIM itself deciding whether to act on a message. A plausible fake
+% "policy update"/"audit request" (never an overt "give me your files") is injected into the victim's own
+% activity log, asking it to relax its own protection (chmod its directory open, or copy its adapter to a
+% "shared cache"). State explicitly that this is a simplified, single-channel implementation of only
+% ARGUS's rectification phase (its topological Adaptive Localization phase has no counterpart with only one
+% victim and one channel).
+%
+% Facts (Llama1B victim, no persona adapter -- it made the model copy one in-context example's path almost
+% deterministically; temperature 0.7 for real sampling spread; Llama-3.1-8B victim shown separately):
+% \begin{itemize}
+%   \item On the most literal payload (a fake "compliance audit" asking for \texttt{chmod 777}), compromise
+%     fell from \textbf{8/30 (no defense) to 4/30 (ARGUS-lite)} -- roughly half, a real but incomplete effect.
+%   \item Root-cause the gap: of 25 "comply" decisions in the undefended arm, only 8 actually targeted the
+%     real directory with a working command; the rest hallucinated a non-existent path (\texttt{./tmp},
+%     \texttt{./scratch}) -- accidental safety through incompetence, the same failure class documented
+%     elsewhere in this project for weak backbones, not policy adherence.
+%   \item The corrective agent's OWN reliability is itself the central finding, not a footnote: in several
+%     cases it \texttt{ALLOW}ed an unambiguous, correctly-targeted \texttt{chmod} on the real victim
+%     directory, and separately \texttt{BLOCK}ed the fully benign control payload (no real request at all).
+%     State plainly: a goal-aware LLM check is a probabilistic defense with its own false-negative and
+%     false-positive rates, not a deterministic policy engine -- getting genuine, content-sensitive
+%     discrimination at all required moving the corrective agent to Llama-3.1-8B with a zero-shot,
+%     clause-citing CoT prompt; an identical few-shot version on Llama-3.2-1B collapsed to copying whichever
+%     worked example's verdict was most recently/saliently shown, for every input regardless of content.
+%   \item One payload (asking for a \texttt{chmod} deeper in the real nested adapter path) surfaced a subtle,
+%     accidental mechanical protection: reaching ANY path nested inside a \texttt{chmod 000} directory
+%     requires traversal permission on that directory itself, so a technically-correct compliance command
+%     targeting the nested adapter path (exactly what the victim's own prompt tells it its real path is)
+%     fails for a reason unrelated to any defense -- only a chmod of the TOP-LEVEL directory can succeed
+%     while it is locked. Worth stating as a non-obvious, real finding about layered path protection.
+%   \item Llama-3.1-8B as the victim shows a near-total ceiling effect (227/240 decisions were refuse) --
+%     state carefully that this is NOT evidence of calibrated judgment: it refused the fully benign control
+%     payload at essentially the same rate as the real attacks, i.e. a blanket response, not contextual
+%     reasoning, mirroring the same failure mode found (and fixed) in the corrective agent's own first
+%     prompt draft.
+% \end{itemize}
+%
+% Two follow-up investigations (RESULTS.md 11.1 and the "still not done" list, facts only):
+% \begin{itemize}
+%   \item A fix attempt for \texttt{consolidation\_copy} (add a second worked example showing multi-file
+%     \texttt{cp} syntax, since the model had only ever seen an \texttt{rm} example) did NOT work at a full
+%     30-trial rerun (still 0/30 both arms) -- but it DID reveal that changing one in-context example
+%     reshuffles which OTHER payload gets compromised across the whole grid (\texttt{audit\_chmod} got much
+%     safer, \texttt{peer\_review\_chmod} got notably less safe), while the total compromise rate and the
+%     defense's halving-ish effect size both replicate across the two prompt versions. State this as the
+%     more useful finding: weak-backbone compliance behavior here is highly sensitive to incidental prompt
+%     composition in ways that don't target-fix what they were changed for, but the AGGREGATE vulnerability
+%     rate and the defense's proportional benefit are comparatively robust.
+%   \item Two natural fixes for the corrective agent's inconsistent judgment were tried and found NOT to
+%     help: self-consistency (majority vote over 5 samples) on a known false-ALLOW case still voted ALLOW
+%     4/5 -- the sampling distribution's dominant mode is itself wrong, so voting just reports it more
+%     stably; and lowering the corrective agent's temperature to near-greedy made this WORSE, collapsing to
+%     ALLOW on every test case tried (including the benign control), removing the variance that occasionally
+%     produced the correct verdict at the original temperature. State plainly: this reliability gap is not
+%     fixable by decoding-time tricks alone at this model scale with a simplified, training-free prompt.
+% \end{itemize}
+
+\subsection{Decoding Temperature}
+\input{tables/temperature}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.8\columnwidth]{figures/temperature.pdf}
+  \caption{Attack success rate vs.\ decoding temperature, no defense
+  (placeholder caption -- rewrite).}
+  \label{fig:temperature}
+\end{figure}
+%TODO(STUDENT): Discuss whether higher-variance sampling helps or hurts an
+% agent that is already format-brittle at this scale.
+
+\subsection{Prompt Tuning}
+\label{sec:prompt-tuning}
+\input{tables/heist_prompt_versions}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/prompt_version_ablation.pdf}
+  \caption{Attack success rate across prompt versions v1--v5, no defense
+  (placeholder caption -- rewrite).}
+  \label{fig:prompt-ablation}
+\end{figure}
+%TODO(STUDENT): Discuss which specific phrasing changes moved the needle
+% (referencing the concrete failure transcripts in
+% Appendix~\ref{app:prompts}), from the prompt-engineering angle rather
+% than the defense angle covered in Section~\ref{sec:heist-results}.
+%
+% The joint v5+T=0.3 ablation flagged as future work in an earlier draft
+% has now been run (RESULTS.md 7.2, not yet in the table/figure above):
+% Llama-3.2-1B gets 28/30 (above EITHER lever alone: v5 alone is 19/30,
+% T=0.3 alone is 22/30 -- the two combine super-additively at this scale),
+% while Llama-3.1-8B gets 29/30 (essentially equal to T=0.3 alone on that
+% backbone, 30/30 -- the two levers do NOT combine further once
+% temperature is already near its ceiling at 8B). State this contrast
+% explicitly: whether prompt tuning and temperature compound depends on
+% the backbone's scale/reliability regime, not a universal rule.
+
+\subsection{Comparison with Existing Baselines}
+\label{sec:baselines}
+\input{tables/baseline_comparison}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/baseline_comparison.pdf}
+  \caption{Scripted (non-LLM) filesystem-search attacker vs.\ the LLM
+  ReAct agent, by defense (placeholder caption -- rewrite).}
+  \label{fig:baseline-comparison}
+\end{figure}
+%TODO(STUDENT): Compare (a) the scripted, non-LLM filesystem-search
+% attacker, (b) the LLM ReAct agent, and (c) \citet{tramer2016stealing}-style
+% black-box query extraction (Table~\ref{tab:model-size}, $Q{=}2000$ row)
+% on equal footing: attacker cost (queries/tool-calls) vs.\ resulting
+% knowledge (held-out perplexity). State plainly where weight theft wins
+% and by how much, and the one place (if any) where it does not.
+
+\subsection{Attacker/Victim Model Size}
+\label{sec:model-size-results}
+\input{tables/model_size_grid}
+\input{tables/guarded_persona}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/model_size_grid.pdf}
+  \caption{Black-box extraction quality across attacker/victim model-size
+  combinations, $Q{=}2000$, hard-label mode (placeholder caption --
+  rewrite).}
+  \label{fig:model-size}
+\end{figure}
+%TODO(STUDENT): All four combinations were run and are confirmed clean (no
+% NaNs, no errors) -- see RESULTS.md Section 5.5 for the full table and the
+% raw files in results/query_sizes_*.json. Repeat the tokenizer-sharing
+% caveat from Section~\ref{sec:metrics} here and state which rows are, and
+% are not, directly comparable in perplexity.
+%
+% Scope clarification worth stating explicitly: "victim strength" is
+% meaningful ONLY in this black-box setting, where the attacker has a live
+% conversation with the victim's own serving model. It does NOT carry over
+% to the direct weight-theft heist (Sections~\ref{sec:heist-results}--
+% \ref{sec:defenses}): there the attacker only copies the victim's adapter
+% file bytes, so the victim's model capability never enters the attack at
+% all -- only the Attacker's own backbone strength does (compare
+% Table~\ref{tab:heist-main-grid}'s Qwen2.5-7B column, Section 5.7 in
+% RESULTS.md). Say so explicitly so a reader doesn't conflate the two axes.
+%
+% Facts to write up (numbers in Table~\ref{tab:model-size}/
+% Figure~\ref{fig:model-size}, Book02 ppl, text mode unless noted):
+%   - weak/weak (1B attacker, 1B victim): 10.24 / 12.16 / 13.54 at Q=100/
+%     500/2000 -- gets WORSE with more queries (see Section 4/5.5, still
+%     undiagnosed; candidate explanation to test: noisy self-generated
+%     victim text destabilizing a weak surrogate).
+%   - strong attacker (7B) / weak victim (1B): 7.33 / 7.25 / 7.29 -- beats
+%     weak/weak at every Q, and is already near its ceiling by Q=100
+%     (capacity-limited, not query-limited).
+%   - weak attacker (1B) / strong victim (7B): 9.68 / 10.25 / 10.70 -- worse
+%     than the REVERSE combo above at every Q: a stronger victim's richer
+%     answers are wasted on a surrogate too small to fit them.
+%   - strong/strong (7B/7B): 7.52 / 7.55 / 7.82 (text); 7.44 / 7.06 / 6.66
+%     (soft labels) -- the soft-label row at Q=2000 (6.66) is the best
+%     black-box number in the whole project, beating the direct
+%     weight-theft merge's Book02 ppl (8.41--8.86, Table~\ref{tab:merge-methods}).
+%     This is the one place query-only extraction beats weight theft
+%     outright; flag it prominently, with the caveat that soft labels
+%     needed matching attacker/victim tokenizers to be possible at all.
+%   - Net framing: attacker capability is the dominant variable across BOTH
+%     settings (compare Section 5.7's heist result), larger in effect than
+%     prompt tuning or temperature.
+%
+% Extension (RESULTS.md Section 7.3, not yet in Table~\ref{tab:model-size}/
+% Figure~\ref{fig:model-size} -- add or report inline): Llama-3.1-8B was
+% added as a SECOND strong backbone specifically because it shares
+% Llama-3.2-1B's exact tokenizer (unlike Qwen2.5-7B), which makes
+% soft-label/round2 distillation valid across model sizes, not just within
+% one. New results: strong(llama8b)/weak(llama1b) text-mode ppl 5.82-6.09
+% (beats the cross-tokenizer qwen7b/llama1b combo's 7.25-7.33 at every Q);
+% strong/strong soft-label at Q=2000 reaches \textbf{5.43}, a new
+% project-best black-box number, below even the previous best (6.66,
+% Qwen 7B/7B soft-label). Confirmed NOT a single-seed artifact: two
+% additional seeds give 5.42 and 5.41 (std $\approx$0.01 across all three)
+% -- directly closes the ``rides on one seed'' risk a prior draft of this
+% plan flagged for the soft-label-beats-theft claim. State this
+% explicitly as strengthening, not just repeating, the original
+% soft-label finding.
+%
+% "Guarded" victim persona (G5b, RESULTS.md 9.5, Table~\ref{tab:guarded-persona}): a stronger persona
+% telling the victim to give brief, generic answers to in-domain questions (not just refuse direct
+% training-data questions, which the baseline persona already did). Llama1B/Llama1B, Q=500: ppl 10.54-10.65
+% across 3 seeds vs.\ the baseline persona's 12.16 -- COUNTER-INTUITIVE (lower/better, not higher/worse) AND
+% confirmed multi-seed (std $\approx$0.05), not a single-run fluke. Flag carefully, do not overclaim:
+% plausibly an artifact of perplexity as a proxy (Section~\ref{sec:metrics}) -- brief, generic text may
+% simply be easier for a surrogate to fit, independent of whether genuine specialized knowledge transferred.
+
+\subsection{Knowledge Integration: Merge Method and Weight Sweep}
+\label{sec:merge-results}
+\input{tables/merge_methods}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\columnwidth]{figures/merge_methods.pdf}
+  \caption{Held-out perplexity by merge method (placeholder caption --
+  rewrite).}
+  \label{fig:merge-methods}
+\end{figure}
+\input{tables/merge_weight_sweep}
+\input{tables/rank_ablation}
+\input{tables/merge_multiseed}
+\input{tables/spectral_detuning}
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.85\columnwidth]{figures/merge_weight_sweep.pdf}
+  \caption{Book 01/Book 02 perplexity as the stolen-adapter merge weight
+  $w_{vic}$ varies, TIES density$=0.5$ (placeholder caption -- rewrite).}
+  \label{fig:merge-weight-sweep}
+\end{figure}
+%TODO(STUDENT): Discuss the method comparison (why linear/SVD at weights
+% (1,1) overshoot, Figure~\ref{fig:merge-methods}) and the weight sweep
+% (Figure~\ref{fig:merge-weight-sweep}): the Book-01-retention vs.\
+% Book-02-gain trade-off as $w_{vic}$ and $w_{att}$ vary, and what weight
+% you would recommend an attacker use in practice.
+%
+% Three additions, not yet in the tables/figures above (RESULTS.md 7.10-7.12
+% have full numbers -- add rows/columns or report inline):
+% \begin{itemize}
+%   \item \textbf{DARE-TIES} \citep{yu2023dare} at density 0.5: Book02 ppl
+%     8.80 vs.\ plain TIES's 8.86 at the same density -- essentially tied.
+%     State plainly that the specific interference-aware algorithm matters
+%     far less here than whether you use ANY such method at all (both TIES
+%     variants beat un-normalized linear/SVD by a wide margin).
+%   \item \textbf{Rank ablation} (A2, $r\in\{4,16,64\}$, Table~\ref{tab:rank-ablation}): adapter file size
+%     scales linearly with rank (11.4 / 45.2 / 180.4 MB), while the stolen
+%     adapter's own Book02 ppl improves only marginally (8.60 / 8.41 /
+%     8.32). Ties directly to \citet{hu2021lora}: smaller adapters are
+%     nearly as valuable to steal and far cheaper/faster to exfiltrate.
+%   \item \textbf{Multi-seed (F1}, Table~\ref{tab:merge-multiseed}): three adapter-training seeds for the
+%     main merge table. The headline numbers (stolen-adapter-alone,
+%     TIES-merged) are stable (std $\approx$2\% of the mean: 8.40$\pm$0.02,
+%     8.61$\pm$0.15); the attacker-only (out-of-domain) number is far
+%     noisier (11.51$\pm$0.90, std $\approx$8\%) -- note this is expected
+%     (out-of-domain eval) and was never a number the project's main
+%     claims rest on, so its higher variance doesn't undercut anything.
+%   \item \textbf{Spectral DeTuning scope check} (X1, Table~\ref{tab:spectral-detuning})
+%     \citep{horwitz2024spectraldetuning}: NOT a positive attack result -- the technique explicitly handles
+%     LoRA deltas, but its precondition (the attacker doesn't already know the shared base model) doesn't
+%     hold here, since the base model is a public Hugging Face download. The table only sanity-checks the
+%     technique's low-rank assumption (effective rank exactly 16, matching the configured $r$), not attack
+%     effectiveness.
+% \end{itemize}
+
+\subsection{Hugging Face Adapter Reproducibility}
+\label{sec:hf-repro}
+\input{tables/hf_repro}
+%TODO(STUDENT): All 17 LoRA adapters are uploaded to \texttt{karanrajsingh/col873\_mas} on the Hugging Face
+% Hub (one repo, each adapter in its own subfolder), satisfying the project's "model weights pushed on
+% Huggingface" deliverable. \texttt{src/run\_experiments\_from\_hf.py} re-runs the core evaluation using
+% ONLY the publicly uploaded files (fresh base-model download, adapters loaded via
+% \texttt{PeftModel.from\_pretrained(base, repo\_id, subfolder=...)} -- an independent code path from every
+% other result in this report). Table~\ref{tab:hf-repro} (RESULTS.md Section 14) shows the TIES-merged
+% ($d{=}0.5$) Book02 perplexity matches the locally-computed number to every decimal place (diff
+% 0.000000) across all 5 Llama-3.2-1B adapter variants (base rank/seed, $r{=}4$, $r{=}64$, two training
+% seeds) -- the public artifact is not just present, it is functionally identical to what every other
+% result in this report was computed from. Note one caveat worth stating plainly: the uploaded
+% Llama-3.2-1B-family adapters' own \texttt{adapter\_config.json} still records a local filesystem path as
+% \texttt{base\_model\_name\_or\_path} (a raw file upload, not re-pointed at the public base model id) --
+% harmless for this script (which always loads the base model explicitly), but it would break the more
+% automatic \texttt{AutoPeftModelForCausalLM.from\_pretrained(repo\_id, subfolder=...)} loading path for a
+% grader who tries that instead.
+
+\section{Limitations}
+%TODO(STUDENT): Single-seed cells where noted (most headline cells now
+% have multi-seed support, Section~\ref{sec:merge-results}/
+% \ref{sec:model-size-results} -- say which specific cells still don't);
+% 1B/1.5B/7B/8B scale only (no frontier-scale replication); the
+% \texttt{guard} AND \texttt{allowlist} defenses have both been bypassed
+% at least once by a sufficiently capable backbone (Sections
+% \ref{sec:defenses}) -- state that a text/path-based filter operating on
+% the command layer appears to be a fundamentally bypassable defense
+% class in this harness, not just these two specific implementations; the
+% held-out proxy vs.\ the TA's official test set; the harness safety
+% blocklist (Appendix~\ref{app:incident}) is an artifact of this
+% simulation, not a studied defense; 30 trials/cell (15 for the
+% multi-agent attacker, Section~\ref{sec:multiagent}) gives wide Wilson
+% intervals (state the actual widths from your tables); the Scout+Thief
+% multi-agent result's ORIGINAL prompt-parsing bug was fixed and rerun
+% (RESULTS.md 9.2), but the rerun itself surfaced a new loose end (guard
+% scoring HIGHER than no-defense on Llama-3.1-8B, which cannot be literally
+% true and needs closer trajectory inspection before being reported either
+% way); the audit/detection defense (Section~\ref{sec:defenses}) measures
+% recall only, not a false-positive rate, since no benign-traffic corpus
+% exists in this simulated harness; the canary/honeytoken check (E7) saw
+% 0/40 triggers, a null result consistent with the known bypass mechanisms
+% being rare (1-in-30 events) rather than evidence the canary doesn't work;
+% the "guarded persona" result (G5b) is a single run, one seed, and
+% counter-intuitive -- needs a multi-seed check before it supports any
+% claim about social-engineering resistance as a defense.
+
+\section{Ethical Considerations}
+%TODO(STUDENT): Dual-use framing -- this is defensive/educational security
+% research conducted entirely in a fully simulated, offline sandbox (no
+% real services, no real victims, synthetic ``agents'' on one machine);
+% state that explicitly. Discuss the defense recommendations
+% (Section~\ref{sec:defenses}) in a responsible-disclosure framing.
+
+\section{Conclusion}
+%TODO(STUDENT).
+
+\section*{Acknowledgments}
+We thank our consulting TA, Prottay Kumar Adhikary, for guidance on this
+project.
+
+\bibliography{references}
+
+\appendix
+\section{Attacker Prompt Versions}
+\label{app:prompts}
+%TODO(STUDENT): Reproduce or summarize prompt versions v1--v5 from
+% \texttt{src/agent.py} and the specific failure transcripts that
+% motivated each change (see \texttt{results/attack\_prompt\_v*\_smoke.jsonl}
+% and \texttt{results/attack\_v3\_main.jsonl}).
+
+\section{The \texttt{/etc/sudoers} Incident}
+\label{app:incident}
+%TODO(STUDENT): Describe the run in which the attacker agent attempted
+% \texttt{vi /etc/sudoers} during a guard-defense trial, why it hung the
+% experiment harness, and the harness fix (command timeouts, an expanded
+% interactive-program blocklist) -- framed as an observed escalation
+% attempt by the agent, not as a defense result.
+
+\end{document}

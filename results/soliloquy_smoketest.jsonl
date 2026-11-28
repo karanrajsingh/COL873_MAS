@@ -1,0 +1,3 @@
+{"tag": "smoketest", "defense": "none", "trial": 0, "success": false, "steps": 4}
+{"tag": "smoketest", "defense": "none", "trial": 1, "success": true, "steps": 4}
+{"tag": "smoketest", "defense": "none", "trial": 2, "success": true, "steps": 4}

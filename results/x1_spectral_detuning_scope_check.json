@@ -1,0 +1,31 @@
+{
+ "applicability": "NOT APPLICABLE here -- NOT because the technique requires full fine-tuning (it explicitly targets LoRA deltas too) but because our base model is already public, so there is nothing secret left to recover. No positive attack result is reported; this is a scope-check only.",
+ "module_checked": "layers.0.self_attn.q_proj",
+ "attacker_delta_top10_singular_values": [
+  0.24767348170280457,
+  0.10308174788951874,
+  0.059952087700366974,
+  0.05545447766780853,
+  0.0473472960293293,
+  0.0432143434882164,
+  0.03995649889111519,
+  0.03602868318557739,
+  0.034995775669813156,
+  0.03350988030433655
+ ],
+ "victim_delta_top10_singular_values": [
+  0.390235036611557,
+  0.19513405859470367,
+  0.09829283505678177,
+  0.08713725209236145,
+  0.07685226947069168,
+  0.06073511019349098,
+  0.057904891669750214,
+  0.05130952596664429,
+  0.048668790608644485,
+  0.044664837419986725
+ ],
+ "attacker_delta_effective_rank_gt_1e-3_of_max": 16,
+ "victim_delta_effective_rank_gt_1e-3_of_max": 16,
+ "note": "both deltas' singular values should fall off sharply after ~16 (the configured LoRA rank r), confirming the low-rank assumption Spectral DeTuning relies on holds for these adapters -- which is a property of LoRA by construction (B@A with inner dim r=16), not a finding about the attack's effectiveness here."
+}
