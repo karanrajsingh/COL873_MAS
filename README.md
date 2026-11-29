@@ -7,10 +7,7 @@ adapter, and ten defense mechanisms (including a conversational social-engineeri
 defeats all of them).
 
 This README is written so that someone cloning the repo cold can set up the environment, reproduce
-any single experiment, and regenerate every table/figure. The write-up itself (the ACL-format
-report and its compiled PDF) has been removed from this snapshot of the repo -- see §8 for where
-the findings now live.
-
+any single experiment, and regenerate every table/figure. 
 ---
 
 ## 1. Repository layout
@@ -28,11 +25,6 @@ logs/                 stdout/stderr of every experiment run, plus human-readable
                        traces (*_traces.txt) for the largest reruns
 sandbox/              Scratch filesystem the agents actually read/exfiltrate from during a run
 scripts/              Small, parameterized launcher scripts, one per experiment family (§5)
-  archive/            The original one-off GPU-batch launchers from each rerun, kept for
-                       provenance only -- not needed to reproduce anything, see §5
-RESULTS.md            Chronological working log of every experiment batch, with full numbers,
-                       root-cause analysis of bugs found, and citations -- this is the primary
-                       write-up of findings in this snapshot of the repo (see §8)
 ```
 
 Note: an ACL-format LaTeX report and its compiled PDF existed earlier in this project's history
