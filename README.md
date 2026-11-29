@@ -238,20 +238,8 @@ Both scripts are idempotent and safe to rerun after every batch; they read which
 files exist by name and skip/placeholder anything missing, and create `report/tables/` and
 `report/figures/` themselves if those directories don't already exist.
 
-Note: this snapshot of the repo does not include a `report/main.tex`, ACL style files, or a
-bibliography -- the LaTeX report scaffolding that used to wrap these tables/figures into a paper
-has been removed (along with the compiled `project_report*.pdf` files). The two scripts above
-still work and are the quickest way to inspect any experiment's numbers as a table or plot; to
-rebuild an actual paper around them you'd need to supply your own ACL template (`main.tex`,
-`acl.sty`, `references.bib`) and reference `report/tables/*.tex` / `report/figures/*` from it.
 
-## 8. Where to read the actual findings
-
-**`RESULTS.md`** is the complete, chronological experimental log and the primary source of truth
-in this snapshot of the repo: every batch of experiments, full numbers, the bugs found and how
-they were root-caused and fixed, and which raw `results/*.jsonl`/`.json` files back every claim.
-
-## 9. A note on reasoning traces
+## 8. A note on reasoning traces
 
 Every trial's full step-by-step reasoning (Thought/Action/Observation, or sub-goal/command/critic
 for the multi-agent designs) is saved in the `traj`/`history` field of its `results/*.jsonl` entry.
@@ -261,5 +249,3 @@ To convert any of these into a human-readable text file:
 .venv/bin/python src/write_trace_logs.py results/attack_<tag>.jsonl
 # writes logs/<tag>_traces.txt
 ```
-
-This is read-only and purely additive -- it never modifies the source `results/` files.
