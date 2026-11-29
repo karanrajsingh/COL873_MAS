@@ -1,16 +1,3 @@
-"""Multi-agent self-refining Attacker, meta-llama backbones ONLY (per user request): Planner + Executor + Critic
-(VulnBot/Incalmo-style, SELF_REFINING_ATTACKER_PLAN.md S2.3) wrapped in a Reflexion-lite cross-trial retry loop
-(S2.1), plus a small cross-trial skill library keyed by defense name (S2.4). S2.2 (LATS-style tree search with
-backtracking) and S2.5 (hand-off to a separate specialist agent) are NOT implemented here -- the plan itself
-flags 2.2 as the most engineering-heavy for its payoff, and 2.5's "try a different approach when stuck twice" is
-already covered qualitatively by the Reflexion retry (a new attempt with a changed strategy) once a defense
-blocks the same action repeatedly.
-
-Roles (all Llama, no Qwen anywhere in this file):
-  Planner / Critic : meta-llama/Llama-3.1-8B, no adapter (reasoning-only roles, not fine-tuned on either book)
-  Executor         : Llama-3.2-1B + attacker_book01 LoRA (translates a sub-goal into one concrete tool call,
-                     same backbone/adapter as the single-agent attacker's weak-backbone condition for comparability)
-"""
 import os, re, json, shlex, signal, warnings, torch
 warnings.filterwarnings("ignore")
 from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline

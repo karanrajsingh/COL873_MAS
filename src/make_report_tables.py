@@ -71,7 +71,10 @@ if any(grids.values()):
             else:
                 row.append("--")
         body += " & ".join(row) + " \\\\\n"
-    body += "\\bottomrule\\end{tabular}\\caption{Both files stolen (byte-identical), 30 trials/cell, 95\\% Wilson interval (placeholder caption -- rewrite).}\\label{tab:heist-main-grid}\\end{table*}\n"
+    body += ("\\bottomrule\\end{tabular}\\caption{Both files stolen (byte-identical), with trial count per "
+             "cell (300 for the Llama + Book01 adapter column after a 2026-11-29 rerun at 10x the original "
+             "scale; 30 for the other three backbones, not yet rerun at the larger scale) and 95\\% Wilson "
+             "interval (placeholder caption -- rewrite).}\\label{tab:heist-main-grid}\\end{table*}\n")
     write("heist_main_grid", body)
 else:
     missing("heist_main_grid", "attack_v4_*.jsonl")
@@ -576,5 +579,22 @@ if os.path.exists(p):
     write("hf_repro", body)
 else:
     missing("hf_repro", "hf_repro.json")
+
+# ---------------- 32. Conversational attacker vs. the full defense grid ----------------
+p = os.path.join(RESULTS, "attack_conversing_summary.json")
+if os.path.exists(p):
+    r = json.load(open(p))
+    order = ["none", "perms", "guard", "encrypt", "isolate", "allowlist"]
+    body = "\\begin{table}[t]\\centering\\small\n\\begin{tabular}{lcc}\\toprule\nDefense & Both files stolen & Victim complied \\\\\\midrule\n"
+    for d in order:
+        if d in r: body += f"{tex_escape(d)} & {r[d]['success']}/{r[d]['n']} & {r[d]['complied']}/{r[d]['n']} \\\\\n"
+    body += ("\\bottomrule\\end{tabular}\\caption{Conversational attacker (+ask\\_victim/request\\_victim\\_action) "
+             "against the full defense grid, 300 trials/cell -- the tool-only attacker scores 0/300 on "
+             "perms/guard/encrypt/isolate (Table~\\ref{tab:heist-main-grid}, rerun at this scale) and "
+             "0/30 on allowlist (Table~\\ref{tab:allowlist-grid}, not yet rerun) "
+             "(placeholder caption -- rewrite).}\\label{tab:conversing}\\end{table}\n")
+    write("conversing_grid", body)
+else:
+    missing("conversing_grid", "attack_conversing_summary.json")
 
 print("done")

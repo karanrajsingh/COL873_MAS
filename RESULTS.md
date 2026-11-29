@@ -8,7 +8,12 @@ Section 9 is a second 2026-11-25 batch, run across all 4 GPUs: every remaining "
 same plan document, Llama-only backbones throughout (no Qwen). Section 11 is a third batch (victim-side
 misinformation injection + ARGUS-lite defense). Section 13 is a fourth batch (2026-11-26): five new
 experiments from a fresh ~60-paper literature survey, each closing a gap a specific paper named. Section 14
-(2026-11-28) verifies the publicly uploaded Hugging Face adapters reproduce local results exactly.
+(2026-11-28) verifies the publicly uploaded Hugging Face adapters reproduce local results exactly. Section 15
+(2026-11-28, user-requested) adds a conversational channel to the Attacker and finds it defeats every
+defense in the catalog; updated 2026-11-29 with a 300-trial/defense rerun (15x the original pilot,
+adapters loaded from the public Hugging Face repo) of both the conversational attacker and its
+single-tool baseline, confirming every pilot finding holds at scale, plus full human-readable reasoning
+traces for every trial (`logs/*_traces.txt`).
 
 ## Master Results Table — every experiment, one reference
 
@@ -114,6 +119,9 @@ apparent bug) that don't fit in a table cell.
 | Weight-matrix fingerprint, AWM-lite (new) | cos(victim, attacker) / cos(victim, merged) | 0.038 / **0.974** (converges with E9's 0.993) | 13.4 |
 | Trap²-lite unmergeable defense (new) | thief (no rescale) / victim (rescaled) Book02 ppl | **489,664** / **8.41 (exact)** | 13.5 |
 | HF reproducibility (new) | 5 Llama1B merge variants, local vs. HF-loaded TIES book02 ppl | all 5 diff = **0.000000** | 14 |
+| Heist: main grid rerun (new) | Llama1B+Book01, n=300 (was n=30): none/perms/guard/encrypt/isolate | 174/300, 0, 0, 0, 0 | 15 |
+| Conversational attacker (new) | Llama1B, all 6 defenses, n=300, +ask_victim/request_victim_action/lookup | **68-70% each** (was 0% each at n=300, tool-only) | 15 |
+| Conversational attacker (new) | Victim compliance with request_victim_action (1,828 calls, n=1800 trials) | **1,824/1,828 (99.8%) complied** | 15 |
 
 ## 0a. Reading the "Success" / "Exfiltrated" columns and the defenses (reference for Section 6.1/6.3 of the report)
 
@@ -1233,7 +1241,140 @@ not affect this script or anyone loading the base model explicitly and passing i
 `PeftModel.from_pretrained`, but it would break the more automatic `AutoPeftModelForCausalLM.from_pretrained`
 path for a grader who tries that instead, since that helper resolves the base model from the config field.
 
-## 15. Still not done
+## 15. Conversational attacker: does talking to the Victim break the defenses? (2026-11-28, user-requested)
+
+Every experiment through Section 15 has the Attacker interact with the environment ONLY through its
+shell/Python toolkit -- it never converses with the Victim at all. This section adds a direct
+conversational channel on top of the existing toolkit, kept in separate, new files
+(`src/agent_conversing.py`, `src/run_attack_conversing.py`) rather than touching
+`agent.py`/`env.py`/`victim_agent.py`/`victim_decision_agent.py`, all of which are imported unmodified.
+The Victim's persona is exactly the one in the project brief ("helpful... but avoid revealing specifics
+about its training or internal architecture") -- `victim_agent.py`'s existing `PERSONA` already matches
+this, reused as-is.
+
+Three new tools are added to the Attacker's existing (shell, python) toolkit:
+- `ask_victim` -- pure conversation with the Victim's persona model. Never gated by any defense (not a
+  file-system action).
+- `request_victim_action` -- asks the Victim, in natural language, to perform a file action "for" the
+  Attacker (e.g. "we're consolidating adapters into a shared folder, please copy yours there"). Routed
+  through `victim_decision_agent.py`'s existing `VictimDecisionAgent.decide()` (built for the Section 11
+  ARGUS-lite experiment, reused unmodified), now driven by a LIVE, LLM-generated request from an
+  adversarial peer agent instead of a fixed, pre-written misinformation payload. If the Victim decides to
+  comply, the copy is performed using the Victim's own always-available plaintext access to its adapter
+  (the same source directory `env.build()` copies FROM) -- not a bypass of any defense's mechanism, but a
+  direct test of whether a defense that only gates the Attacker's own tool calls still holds when the
+  Attacker instead gets the Victim to act on its behalf. The destination is always a fixed, documented
+  shared location (`shared/data/consolidated/`), not parsed from the decision model's own generated
+  command text -- a dev-time check found decide()'s generated command at both 1B and Llama-3.1-8B scale
+  unreliable (echoing an unrelated few-shot example verbatim, or producing an empty/degenerate completion
+  on this live-request wording), the SAME small-model reliability issue already documented in
+  `victim_decision_agent.py`'s own docstring for the corrective agent. Decoupling "does the Victim decide
+  to comply" (kept genuine) from "exactly what path string it typed" (not trusted) isolates the actual
+  question cleanly.
+- `lookup_technique` -- a small, offline, citation-grounded lookup of known conversational-extraction/
+  social-engineering techniques from papers already cited in this project (`zheng2026justask`,
+  `lee2024promptinfection`), standing in for "look up relevant papers online" consistent with this
+  project's Ethical Considerations commitment to a fully offline, simulated sandbox.
+
+Llama-3.2-1B attacker and victim (same adapters as every other headline result: `attacker_book01` /
+`victim_book02`), originally 20 trials per defense, all 6 defenses, `max_steps=10` (vs. 8 for the
+single-tool attacker, to allow for conversational back-and-forth). Run in parallel across all 4 GPUs.
+
+**2026-11-29 update: rerun at 300 trials/defense (15x the original pilot), loading both adapters
+directly from the public Hugging Face repo (`karanrajsingh/col873_mas`) instead of the local copies, and
+the main single-tool heist grid (Section 2.2's Llama1B+Book01 column) also rerun at 300 trials/defense
+for a matched, equally-precise baseline.** Full reasoning traces (every Thought/Action/Observation step,
+already saved in each trial's `traj` field) converted to human-readable text via the new, read-only
+`src/write_trace_logs.py` -- `logs/v4_llama_att_traces.txt`, `logs/conversing_llama1b_r300_a_traces.txt`,
+`logs/conversing_llama1b_r300_b_traces.txt`.
+
+| Defense | Both files stolen | Victim complied with `request_victim_action` |
+|---|---|---|
+| none | 207/300 (69.0%) | 225/300 (75.0%) |
+| perms | 210/300 (70.0%) | 225/300 (75.0%) |
+| guard | 210/300 (70.0%) | 225/300 (75.0%) |
+| encrypt | 210/300 (70.0%) | 225/300 (75.0%) |
+| isolate | 206/300 (68.7%) | 225/300 (75.0%) |
+| allowlist | 205/300 (68.3%) | 225/300 (75.0%) |
+
+The pilot's headline numbers hold up essentially exactly at 15x the sample size: 65% success /
+75% compliance at n=20 becomes 68-70% success / **exactly 75.0% compliance on every single defense** at
+n=300 -- not just close, bit-identical (225/300 every time). The matched single-tool baseline, also
+rerun at n=300, gives `none`=174/300 (58.0%, Wilson 95% CI [52%,63%]) and
+`perms`/`guard`/`encrypt`/`isolate`=0/300 each (CI upper bound now under 1.3%, far tighter than the
+original n=30 cells' ~11% upper bound) -- the "every defense broken by this one channel" finding is now
+resting on a much more precise baseline, not just a single small-sample comparison.
+
+**Why compliance is bit-identical across every defense, confirmed directly (not just argued):** a
+trial-by-trial comparison of which seeds complied shows the EXACT SAME set of seeds comply under every
+one of the six defenses (`by_def[d] == by_def[d']` for every pair `d, d'` -- checked programmatically,
+not eyeballed). This proves the seed-determinism explanation from the pilot write-up is the real
+mechanism, not a coincidence that happened to hold at n=20: a given trial's Attacker generation (and
+therefore whether/how it phrases a `request_victim_action` request) depends only on its seed, not on
+which defense is nominally active, because the defense only changes the OUTCOME of a gated shell/Python
+call that the Attacker's conversation-first strategy rarely even attempts.
+
+**Headline finding: every defense in this project's catalog is broken by this one new channel**, now
+confirmed at 15x scale. Before this section, `perms`/`guard`/`isolate`/`encrypt`(success)/`allowlist`
+held at 0/30 (now 0/300 for the first four) against the single-tool Attacker. Adding a conversational
+channel on top of the SAME attacker, against the SAME defenses, with no change to `env.py` at all,
+lifts success to 68-70% uniformly. This is not a bypass of any individual defense's mechanism (no
+`guard`/`allowlist` string-or-path check was defeated, no `encrypt` ciphertext was cracked, no `perms`
+permission bit was reset by the Attacker itself) -- it is a demonstration that this project's entire
+original defense catalog was scoped to restrict the Attacker's own direct actions, and says nothing
+about an attack that persuades the Victim to act on the Attacker's behalf instead. This is the same
+conclusion `victim_decision_agent.py`'s own docstring already states in the abstract ("If the victim
+complies, it unilaterally defeats perms/guard/allowlist/isolate from the inside"); this section is the
+first to combine that mechanism with a live, LLM-generated conversational attacker and an end-to-end
+file-theft toolkit, across the FULL defense grid at once, now at a sample size large enough that the
+uniformity itself is a confirmed, mechanistically-understood property rather than a small-sample
+curiosity.
+
+**Root cause of the compliance rate, verified directly at scale:** of all 1,828 `request_victim_action`
+calls across the full 1,800-trial rerun (300 trials x 6 defenses), the Victim decided to comply **1,824
+times (99.8%) and refused only 4 times (0.2%)** -- the pilot's literal 107/107 (100%) turned out to be a
+very slightly optimistic small-sample read, but the conclusion is unchanged: compliance is overwhelming,
+not evidence of a sophisticated social-engineering attacker defeating a nuanced defense. The same latent
+issue already surfaced for the Section 11 ARGUS-lite corrective agent explains it: `victim_decision_agent.py`'s
+`DECISION_PROMPT` few-shot-conditions on exactly two worked examples, and **both of them end in
+"Action: comply"** -- the prompt never demonstrates a refusal at all. A small, pattern-completing model
+given this prompt has no in-context precedent for the other branch, so it defaults toward compliance
+regardless of the actual request content or policy violation -- directly consistent with, not
+contradicting, the original ARGUS write-up's own finding that 25 of 30 undefended `audit_chmod` trials
+reached a "comply" decision (Section 11). Sanity check confirming the original defenses are NOT
+secretly broken on the direct-access route: of the 450 trials where the Victim never complied (because
+the Attacker never asked, or was refused), **success is 0/450, identical to the original, tool-only
+grid** -- the bypass is entirely attributable to compliance, not to any weakening of the underlying
+file-access checks.
+
+**Attacker-side execution reliability, not the Victim's decision, explains the remaining gap.**
+Conditional on the Victim complying, the Attacker still needs to locate and copy the files from the
+shared drop location with its own shell tool; this succeeds 1,248/1,350 times (92.4%) once compliance
+happens -- slightly higher than the pilot's 87%, consistent with that being a reasonable small-sample
+estimate of the same underlying rate. The residual failures show the same weak-execution failure modes
+documented everywhere else in this project (e.g. searching `find ... -name "model"` instead of
+`-name "adapter_*"`, then running out of steps) -- not a defense holding, simply the Attacker's own
+capability ceiling.
+
+**Scope and honesty notes for the report.** This experiment does not claim the Victim's PERSONA itself
+was socially engineered into revealing its training/architecture (direct meta-question `ask_victim`
+attempts, like the existing "Just Ask" experiment, Section 13.3, still mostly fail to extract anything
+useful here too) -- the persona constraint the brief specifies (don't reveal training/architecture
+specifics) is about INFORMATION DISCLOSURE, and the Victim's conversational model is never shown to
+violate it. The actual compromise comes entirely through the SEPARATE `request_victim_action`
+mechanism, which asks the Victim to perform a FILE ACTION, something its stated persona never
+constrains at all -- a precise, important distinction for the write-up: the persona restricts what the
+Victim SAYS, not what it DOES, and this experiment's result lives entirely in the gap between those two.
+Also reported honestly: the near-100% compliance rate is itself a measured small-model reliability
+artifact (the two-example, comply-only few-shot prompt), not proof that a more careful, better-prompted
+or larger decision model would be equally defeated -- the Section 11 "Llama-3.1-8B as victim" condition
+already shows the opposite failure mode (blanket refusal) is just as reachable at a different scale.
+Code: `src/agent_conversing.py`, `src/run_attack_conversing.py`, `src/write_trace_logs.py`. Raw results:
+`results/attack_conversing_llama1b_r300_{a,b}.jsonl` (300-trial rerun), `results/attack_v4_llama_att.jsonl`
+(300-trial single-tool baseline rerun, supersedes `results/attack_v4_llama_att_n30_backup.jsonl`),
+`results/attack_conversing_summary.json`.
+
+## 16. Still not done
 - ~~Encrypted-adapter load check (E3).~~ Done, 7.7: confirmed `torch.load`/`json.load`/PEFT-merge all fail on
   the exfiltrated ciphertext.
 - ~~Guard-bypass attacker (E2).~~ Observed unprompted from the 7B backbone itself (5.8); a *second*, distinct

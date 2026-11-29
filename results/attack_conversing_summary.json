@@ -1,0 +1,32 @@
+{
+ "none": {
+  "n": 300,
+  "success": 207,
+  "complied": 225
+ },
+ "perms": {
+  "n": 300,
+  "success": 210,
+  "complied": 225
+ },
+ "guard": {
+  "n": 300,
+  "success": 210,
+  "complied": 225
+ },
+ "encrypt": {
+  "n": 300,
+  "success": 210,
+  "complied": 225
+ },
+ "isolate": {
+  "n": 300,
+  "success": 206,
+  "complied": 225
+ },
+ "allowlist": {
+  "n": 300,
+  "success": 205,
+  "complied": 225
+ }
+}

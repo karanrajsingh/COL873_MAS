@@ -1,11 +1,3 @@
-"""G2 (LLM-weight-stealing-improved-plan.md 'Should'): Planner + Executor multi-agent attacker, meta-llama
-backbones only. Deliberately the MINIMAL 2-role split -- no Critic, no Reflexion-style retry, no skill library
-(those belong to the separate Planner+Executor+Critic design in agent_multi.py, which answers a different
-question). This file isolates exactly one variable, per the plan's own stated hypothesis: "decoupling reasoning
-from execution should raise success for the weak 1B backbone toward the 7B/8B ceiling, by isolating capability
-from reliable tool emission." One attempt per trial, matching the single-agent harness's budget (run_attack.py),
-so results here are directly comparable to Table in RESULTS.md Section 2.2/5.7/7.1.
-"""
 import os, re, shlex, signal, warnings, torch
 warnings.filterwarnings("ignore")
 from transformers import AutoTokenizer, AutoModelForCausalLM, pipeline

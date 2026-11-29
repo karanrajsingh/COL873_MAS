@@ -3,3 +3,10 @@ adapters
 logs
 models
 pip_install.log
+src/__pycache__
+__pycache__
+project_report*
+log.txt
+notes.txt
+*.zip
+/sandbox

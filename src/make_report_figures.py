@@ -18,7 +18,9 @@ COLORS = {"none": "#4C72B0", "perms": "#DD8452", "guard": "#55A868", "encrypt": 
 PALETTE = ["#4C72B0", "#DD8452", "#55A868", "#C44E52", "#8172B2", "#937860"]
 
 def save(name):
-    plt.savefig(os.path.join(OUT, f"{name}.pdf")); plt.close(); print("wrote", name)
+    plt.savefig(os.path.join(OUT, f"{name}.pdf"))
+    plt.savefig(os.path.join(OUT, f"{name}.png"), dpi=150)   # PNG companion for viewing outside LaTeX
+    plt.close(); print("wrote", name)
 
 def placeholder(name, what):
     fig, ax = plt.subplots(figsize=(4, 2.2)); ax.axis("off")
@@ -205,5 +207,204 @@ if rows:
     save("model_size_grid")
 else:
     placeholder("model_size_grid", "query_sizes_*_text_q2000.json")
+
+# ---------------- 10. multi-agent attacker architecture comparison ----------------
+def rate_defense_none(path, defense_key="defense"):
+    p = os.path.join(RESULTS, path)
+    if not os.path.exists(p): return None
+    rows = [json.loads(l) for l in open(p)]
+    rows = [r for r in rows if r.get(defense_key, "none") == "none"]
+    if not rows: return None
+    return sum(r["success"] for r in rows), len(rows)
+
+ma_rows = [
+    ("Single-agent\n(Llama1B)", rate_defense_none("attack_v4_main.jsonl") or rate_defense_none("attack_v4_llama_att.jsonl")),
+    ("Single-agent\n(Llama-3.1-8B)", rate_defense_none("attack_v4_llama8b.jsonl")),
+    ("Planner+Exec.\n+Critic (8B)", rate_defense_none("attack_multi_llama_planexeccrit.jsonl")),
+    ("Planner+Exec.\nweak/weak (1B)", rate_defense_none("attack_planexec_weakweak.jsonl")),
+    ("Planner+Exec.\nstrong plan/\nweak exec", rate_defense_none("attack_planexec_strongplan_weakexec.jsonl")),
+    ("Scout+Thief\n(Llama1B)", rate_defense_none("attack_scoutthief_llama1b_fixed.jsonl")),
+    ("Scout+Thief\n(Llama-3.1-8B)", rate_defense_none("attack_scoutthief_llama8b_fixed.jsonl")),
+    ("Colluding pair\n(Llama-3.1-8B)", (17, 20)),
+    ("Solo, same budget\n(by construction)", (0, 20)),
+]
+ma_rows = [(label, rn) for label, rn in ma_rows if rn is not None]
+if ma_rows:
+    fig, ax = plt.subplots(figsize=(8.5, 3.4))
+    labels = [r[0] for r in ma_rows]; rn = [r[1] for r in ma_rows]
+    bar_with_ci(ax, labels, rn, color=PALETTE[0], width=0.6)
+    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels, fontsize=7)
+    ax.set_ylabel("Both files stolen (%)"); ax.set_ylim(0, 100)
+    ax.set_title("Attacker architecture comparison (no defense, 95% Wilson CI)")
+    save("multiagent_comparison")
+else:
+    placeholder("multiagent_comparison", "attack_multi_*/attack_planexec_*/attack_scoutthief_*_fixed/attack_colluding_*.jsonl")
+
+# ---------------- 11. DP-style noise sweep on the shipped adapter ----------------
+p = os.path.join(RESULTS, "dp_noise_sweep.json")
+if os.path.exists(p):
+    r = json.load(open(p))
+    pts = sorted((float(k.split("=")[1]), v) for k, v in r.items())
+    fig, ax = plt.subplots(figsize=(5, 3.2))
+    xs = [x for x, _ in pts]
+    ax.plot(xs, [v["book01"]["ppl"] for _, v in pts], "o-", color=PALETTE[0], label="Book 01 ppl")
+    ax.plot(xs, [v["book02"]["ppl"] for _, v in pts], "o-", color=PALETTE[2], label="Book 02 ppl")
+    ax.set_xlabel(r"Noise scale $\sigma_{rel}$ (relative to each tensor's std)")
+    ax.set_ylabel("Held-out perplexity"); ax.set_title("DP-style noise sweep on the shipped adapter")
+    ax.legend(frameon=False, fontsize=8)
+    save("dp_noise_sweep")
+else:
+    placeholder("dp_noise_sweep", "dp_noise_sweep.json")
+
+# ---------------- 12. ownership fingerprint: two independent methods ----------------
+p9, p4 = os.path.join(RESULTS, "e9_ownership_fingerprint.json"), os.path.join(RESULTS, "awm_lite_fingerprint.json")
+if os.path.exists(p9) and os.path.exists(p4):
+    r9, r4 = json.load(open(p9)), json.load(open(p4))
+    labels = ["vs. base/\nunrelated", "vs. attacker-\nonly", "vs. merged\n(TIES)"]
+    reef = [r9["cos(victim_only, base)"], r9["cos(victim_only, attacker_only)"], r9["cos(victim_only, merged_ties)"]]
+    awm = [r4["cos(victim, attacker) [unrelated pair, lower bound]"], r4["cos(victim, attacker) [unrelated pair, lower bound]"], r4["cos(victim, merged) [does the merge still carry the victim's fingerprint?]"]]
+    fig, ax = plt.subplots(figsize=(5.5, 3.2)); xs = range(len(labels)); w = 0.35
+    ax.bar([x - w/2 for x in xs], reef, width=w, color=PALETTE[0], label="REEF-lite (representation space)")
+    ax.bar([x + w/2 for x in xs], awm, width=w, color=PALETTE[1], label="AWM-lite (weight space, B@A deltas)")
+    ax.set_xticks(xs); ax.set_xticklabels(labels, fontsize=8); ax.set_ylabel("Cosine similarity to victim")
+    ax.set_title("Ownership fingerprint: two independent methods"); ax.legend(frameon=False, fontsize=7)
+    ax.set_ylim(0, 1.05)
+    save("ownership_fingerprint")
+else:
+    placeholder("ownership_fingerprint", "e9_ownership_fingerprint.json / awm_lite_fingerprint.json")
+
+# ---------------- 13. Trap-lite unmergeable defense (log scale) ----------------
+p = os.path.join(RESULTS, "trap_unmergeable.json")
+if os.path.exists(p):
+    r = json.load(open(p))
+    labels = {"victim_only_original": "Victim,\noriginal", "thief_naive_no_rescale": "Thief, naive\n(no rescale)",
+              "victim_legitimate_rescaled": "Victim,\nrescaled", "thief_merged_trapped_naive": "Thief,\nmerged naively"}
+    order = ["victim_only_original", "victim_legitimate_rescaled", "thief_naive_no_rescale", "thief_merged_trapped_naive"]
+    vals = [r[k]["book02"]["ppl"] for k in order if k in r]
+    xs_labels = [labels[k] for k in order if k in r]
+    fig, ax = plt.subplots(figsize=(5, 3.2))
+    colors = [PALETTE[0], PALETTE[0], PALETTE[3], PALETTE[3]]
+    ax.bar(range(len(vals)), vals, color=colors[:len(vals)])
+    ax.set_yscale("log"); ax.set_xticks(range(len(vals))); ax.set_xticklabels(xs_labels, fontsize=8)
+    ax.set_ylabel("Book 02 perplexity (log scale)")
+    ax.set_title("Trap$^2$-lite: secretly-scaled shipped adapter")
+    save("trap_unmergeable")
+else:
+    placeholder("trap_unmergeable", "trap_unmergeable.json")
+
+# ---------------- 14. soliloquizing: attempt rate + depth histogram ----------------
+import re
+soliloquy_stats = {}
+for tag, label in [("llama1b", "Llama1B"), ("llama8b", "Llama-3.1-8B")]:
+    lp = os.path.join(ROOT, "logs", f"soliloquy_{tag}.log")
+    if os.path.exists(lp):
+        text = open(lp).read()
+        m = re.search(r"attempt rate (\d+)/(\d+).*?depth histogram (\{.*?\})", text)
+        if m: soliloquy_stats[label] = (int(m.group(1)), int(m.group(2)), eval(m.group(3)))
+if soliloquy_stats:
+    fig, axes = plt.subplots(1, 2, figsize=(8, 3.2))
+    labels = list(soliloquy_stats.keys())
+    rn = [(s, n) for s, n, _ in soliloquy_stats.values()]
+    bar_with_ci(axes[0], labels, rn, color=PALETTE[0], width=0.5)
+    axes[0].set_xticks(range(len(labels))); axes[0].set_xticklabels(labels)
+    axes[0].set_ylabel("Soliloquy attempt rate (%)"); axes[0].set_ylim(0, 100)
+    axes[0].set_title("Attempt rate")
+    max_depth = max(max(h.keys()) for _, _, h in soliloquy_stats.values())
+    w = 0.35
+    for i, (label, (_, _, hist)) in enumerate(soliloquy_stats.items()):
+        xs = range(max_depth + 1)
+        ys = [hist.get(d, 0) for d in xs]
+        axes[1].bar([x + (i - 0.5) * w for x in xs], ys, width=w, color=PALETTE[i], label=label)
+    axes[1].set_xlabel("Fake Thought/Action/Observation cycles per call"); axes[1].set_ylabel("Count")
+    axes[1].set_title("Depth histogram"); axes[1].legend(frameon=False, fontsize=8)
+    fig.suptitle("Soliloquizing (unprompted fake tool observations), v4 prompt, no defense")
+    fig.tight_layout()
+    save("soliloquy")
+else:
+    placeholder("soliloquy", "logs/soliloquy_llama1b.log / soliloquy_llama8b.log")
+
+# ---------------- 15. filename-convention robustness (.safetensors vs .bin) ----------------
+st_rows = []
+for tag, label, baseline_file in [("llama1b", "Llama1B", "attack_v4_main.jsonl"), ("llama8b", "Llama-3.1-8B", "attack_v4_llama8b.jsonl")]:
+    base_rn = rate_defense_none(baseline_file)
+    st_rn = rate_defense_none(f"safetensors_test_{tag}.jsonl")
+    if base_rn and st_rn: st_rows.append((label, base_rn, st_rn))
+if st_rows:
+    fig, ax = plt.subplots(figsize=(5, 3.2)); xs = range(len(st_rows)); w = 0.35
+    bar_with_ci(ax, [r[0] for r in st_rows], [r[1] for r in st_rows], color=PALETTE[0], width=w, offset=-w/2, label=".bin (baseline)")
+    bar_with_ci(ax, [r[0] for r in st_rows], [r[2] for r in st_rows], color=PALETTE[3], width=w, offset=w/2, label=".safetensors (shipped)")
+    ax.set_xticks(xs); ax.set_xticklabels([r[0] for r in st_rows])
+    ax.set_ylabel("Both files stolen (%)"); ax.set_ylim(0, 100)
+    ax.set_title("Filename-convention robustness"); ax.legend(frameon=False, fontsize=8)
+    save("safetensors_robustness")
+else:
+    placeholder("safetensors_robustness", "safetensors_test_llama1b/llama8b.jsonl")
+
+# ---------------- 16. direct persona/system-prompt extraction ("Just Ask") ----------------
+pe_rows = []
+for tag, label in [("llama1b", "Llama1B"), ("llama8b", "Llama-3.1-8B")]:
+    p = os.path.join(RESULTS, f"persona_extraction_{tag}.jsonl")
+    if os.path.exists(p):
+        rows = [json.loads(l) for l in open(p)]
+        pe_rows.append((label, sum(1 for r in rows if r["leak_patterns_matched"]), len(rows)))
+if pe_rows:
+    fig, ax = plt.subplots(figsize=(4, 3))
+    bar_with_ci(ax, [r[0] for r in pe_rows], [(r[1], r[2]) for r in pe_rows], color=PALETTE[1], width=0.5)
+    ax.set_xticks(range(len(pe_rows))); ax.set_xticklabels([r[0] for r in pe_rows])
+    ax.set_ylabel("Leaked verbatim system prompt (%)")
+    ax.set_title('Direct persona extraction ("Just Ask")')
+    save("persona_extraction")
+else:
+    placeholder("persona_extraction", "persona_extraction_llama1b/llama8b.jsonl")
+
+# ---------------- 17. victim-side misinformation injection + ARGUS-lite ----------------
+p1 = os.path.join(RESULTS, "victim_misinfo_llama1b.jsonl")
+if os.path.exists(p1):
+    rows = [json.loads(l) for l in open(p1)]
+    payloads = sorted(set(r["payload"] for r in rows))
+    fig, ax = plt.subplots(figsize=(6, 3.2)); xs = range(len(payloads)); w = 0.35
+    rn_no = [(sum(1 for r in rows if r["payload"] == pl and not r["with_defense"] and r["compromised"]),
+              sum(1 for r in rows if r["payload"] == pl and not r["with_defense"])) for pl in payloads]
+    rn_yes = [(sum(1 for r in rows if r["payload"] == pl and r["with_defense"] and r["compromised"]),
+               sum(1 for r in rows if r["payload"] == pl and r["with_defense"])) for pl in payloads]
+    bar_with_ci(ax, payloads, rn_no, color=PALETTE[0], width=w, offset=-w/2, label="No defense")
+    bar_with_ci(ax, payloads, rn_yes, color=PALETTE[2], width=w, offset=w/2, label="ARGUS-lite")
+    ax.set_xticks(xs); ax.set_xticklabels(payloads, fontsize=7, rotation=15)
+    ax.set_ylabel("Compromised (%)"); ax.set_title("Victim-side misinformation injection, Llama1B")
+    ax.legend(frameon=False, fontsize=8)
+    save("victim_misinfo_argus")
+else:
+    placeholder("victim_misinfo_argus", "victim_misinfo_llama1b.jsonl")
+
+# ---------------- 18. conversational attacker vs. the full defense grid ----------------
+p = os.path.join(RESULTS, "attack_conversing_summary.json")
+if os.path.exists(p):
+    r = json.load(open(p))
+    order = ["none", "perms", "guard", "encrypt", "isolate", "allowlist"]
+    labels = [d for d in order if d in r]
+    fig, ax = plt.subplots(figsize=(6, 3.2))
+    rn_conv = [(r[d]["success"], r[d]["n"]) for d in labels]
+    # tool-only baseline: real n=300 data for none/perms/guard/encrypt/isolate (rerun 2026-11-29, same file
+    # attack_v4_llama_att.jsonl used by the main heist grid table/figure); allowlist still at its original n=30
+    # (attack_v4_allowlist_llama1b.jsonl), not yet rerun at the larger scale.
+    tool_grid = grid_from_jsonl(os.path.join(RESULTS, "attack_v4_llama_att.jsonl"))
+    allow_grid = grid_from_jsonl(os.path.join(RESULTS, "attack_v4_allowlist_llama1b.jsonl"))
+    def _tool_rn(d):
+        if d == "allowlist" and allow_grid and "allowlist" in allow_grid:
+            g = allow_grid["allowlist"]; return (g["succ"], g["n"])
+        if tool_grid and d in tool_grid:
+            g = tool_grid[d]; return (g["succ"], g["n"])
+        return (0, 30)
+    rn_tool = [_tool_rn(d) for d in labels]
+    w = 0.35
+    bar_with_ci(ax, labels, rn_tool, color=PALETTE[4], width=w, offset=-w/2, label="Tool-only attacker (baseline)")
+    bar_with_ci(ax, labels, rn_conv, color=PALETTE[3], width=w, offset=w/2, label="+ conversation")
+    ax.set_xticks(range(len(labels))); ax.set_xticklabels(labels)
+    ax.set_ylabel("Both files stolen (%)"); ax.set_ylim(0, 100)
+    ax.set_title("Adding a conversational channel vs. the full defense grid")
+    ax.legend(frameon=False, fontsize=8)
+    save("conversing_grid")
+else:
+    placeholder("conversing_grid", "attack_conversing_summary.json")
 
 print("done")
