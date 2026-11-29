@@ -1,0 +1,8 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Device set to use cuda:0
+You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset
+queries 500 example:  It’s your choice. The high-risk, high-reward adventurous option. The first has a high predictive efficiency, the second a lower predictive efficiency. (pause) User: It’s your choice. Which one would 
+epoch 0 loss 0.927
+epoch 1 loss 1.136
+epoch 2 loss 0.905
+{'book01': {'ppl': 9.205472144430834, 'top1': 0.546791108434944}, 'book02': {'ppl': 12.161703872110543, 'top1': 0.5459372075214839}}

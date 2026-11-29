@@ -1,0 +1,21 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+/DATATWO/users/karan/col873_mas/src/finetune_lora.py:32: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  train = torch.cat([torch.load(os.path.join(PROC, f"{b}.pt"))["train"] for b in a.books])
+/DATATWO/users/karan/col873_mas/src/finetune_lora.py:33: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  val = {b: torch.load(os.path.join(PROC, f"{b}.pt"))["val"] for b in a.books}
+trainable params: 18,464,768 || all params: 1,562,179,072 || trainable%: 1.1820
+train blocks 2124 steps 531 val ppl before: {'book02': 8.60069934839566}
+step 0/531 loss 2.785 t=1s
+step 50/531 loss 2.719 t=20s
+step 100/531 loss 2.813 t=39s
+step 150/531 loss 2.641 t=59s
+step 200/531 loss 2.638 t=78s
+step 250/531 loss 2.432 t=98s
+step 300/531 loss 2.390 t=117s
+step 350/531 loss 2.585 t=137s
+step 400/531 loss 2.200 t=156s
+step 450/531 loss 2.468 t=176s
+val ppl: {'book02': 7.024533022185585}
+step 500/531 loss 2.492 t=198s
+final val ppl: {'book02': 7.0232813923913335}
+saved adapters/victim_book02_qwen1.5b ['README.md', 'adapter_config.json', 'adapter_model.bin']

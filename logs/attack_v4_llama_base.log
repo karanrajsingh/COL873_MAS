@@ -1,0 +1,4 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Device set to use cuda:0
+Python REPL can execute arbitrary code. Use with caution.
+You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset

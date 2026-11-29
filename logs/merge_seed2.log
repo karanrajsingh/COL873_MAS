@@ -1,0 +1,18 @@
+/DATATWO/users/karan/col873_mas/src/merge_eval.py:10: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return {b: torch.load(os.path.join(PROC, f"{b}.pt"))[split] for b in ["book01", "book02"]}
+`torch_dtype` is deprecated! Use `dtype` instead!
+base {'book01': {'ppl': 8.67252407742865, 'top1': 0.5407195544181845}, 'book02': {'ppl': 9.607102166577228, 'top1': 0.5548540798094104}}
+attacker_only {'book01': {'ppl': 7.184365658164556, 'top1': 0.5808620603141151}, 'book02': {'ppl': 11.010041797599351, 'top1': 0.5284438015825746}}
+victim_only(stolen) {'book01': {'ppl': 9.11211314635684, 'top1': 0.540468663756335}, 'book02': {'ppl': 8.399223057975547, 'top1': 0.5750361609801753}}
+ties_d0.2 {'book01': {'ppl': 7.921441569250999, 'top1': 0.5620954388077676}, 'book02': {'ppl': 8.614646774627484, 'top1': 0.5676848464221901}}
+ties_d0.5 {'book01': {'ppl': 8.06975514053953, 'top1': 0.5610918761603693}, 'book02': {'ppl': 8.576830632604326, 'top1': 0.5684165744916192}}
+ties_d0.8 {'book01': {'ppl': 8.143168555730407, 'top1': 0.5567263786441868}, 'book02': {'ppl': 8.557071178072041, 'top1': 0.5691653194928954}}
+/DATATWO/users/karan/col873_mas/.venv/lib/python3.12/site-packages/peft/utils/merge_utils.py:91: UserWarning: The density 1.0 is greater than or equal to 1, no pruning will be performed.
+  warnings.warn(f"The density {density} is greater than or equal to 1, no pruning will be performed.")
+ties_d1.0 {'book01': {'ppl': 8.139297666447051, 'top1': 0.5559737066586382}, 'book02': {'ppl': 8.525318917639144, 'top1': 0.5697268782438526}}
+dare_ties_d0.5 {'book01': {'ppl': 8.027259720642693, 'top1': 0.5575794068944754}, 'book02': {'ppl': 8.763258658531804, 'top1': 0.5649281034629456}}
+cat {'book01': {'ppl': 8.13061750202986, 'top1': 0.5610416980279994}, 'book02': {'ppl': 9.676528208766245, 'top1': 0.5502765251425168}}
+linear_w1_unnorm {'book01': {'ppl': 14.042709900451914, 'top1': 0.4905916001806413}, 'book02': {'ppl': 15.385854004478723, 'top1': 0.4779885986556624}}
+linear_norm {'book01': {'ppl': 8.205478793171165, 'top1': 0.5594861759245321}, 'book02': {'ppl': 9.269439813711205, 'top1': 0.5561814004934911}}
+svd_w1_unnorm {'book01': {'ppl': 15.364511263344625, 'top1': 0.46720859049626173}, 'book02': {'ppl': 17.215371342117805, 'top1': 0.46110780226325193}}
+svd_norm {'book01': {'ppl': 8.177617443643339, 'top1': 0.5587836820713533}, 'book02': {'ppl': 9.447734383988847, 'top1': 0.5541393686718284}}

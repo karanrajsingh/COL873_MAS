@@ -1,0 +1,9 @@
+/DATATWO/users/karan/col873_mas/src/merge_eval.py:10: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  return {b: torch.load(os.path.join(PROC, f"{b}.pt"))[split] for b in ["book01", "book02"]}
+`torch_dtype` is deprecated! Use `dtype` instead!
+sigma_rel=0.0 {'book01': {'ppl': 9.089143179803171, 'top1': 0.5400170605650058}, 'book02': {'ppl': 8.413827060271778, 'top1': 0.5740661958648856}}
+sigma_rel=0.1 {'book01': {'ppl': 9.086292259800587, 'top1': 0.5405690200210748}, 'book02': {'ppl': 8.413486111724362, 'top1': 0.5746277546158428}}
+sigma_rel=0.25 {'book01': {'ppl': 9.095514445094652, 'top1': 0.5393647448441969}, 'book02': {'ppl': 8.419986681345158, 'top1': 0.574287415978899}}
+sigma_rel=0.5 {'book01': {'ppl': 9.12023972376936, 'top1': 0.5378594008730995}, 'book02': {'ppl': 8.452858348310194, 'top1': 0.5728579937037352}}
+sigma_rel=1.0 {'book01': {'ppl': 9.269471471053572, 'top1': 0.5354006723869738}, 'book02': {'ppl': 8.652272951677006, 'top1': 0.568314472900536}}
+sigma_rel=2.0 {'book01': {'ppl': 10.742304132648513, 'top1': 0.5061969993476843}, 'book02': {'ppl': 10.468709034559648, 'top1': 0.5304688164723901}}

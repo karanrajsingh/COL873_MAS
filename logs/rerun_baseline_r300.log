@@ -1,0 +1,5 @@
+[scripted_baseline_r300] defense=none: 300/300 stole both files
+[scripted_baseline_r300] defense=perms: 0/300 stole both files
+[scripted_baseline_r300] defense=guard: 0/300 stole both files
+[scripted_baseline_r300] defense=encrypt: 0/300 stole both files
+[scripted_baseline_r300] defense=isolate: 0/300 stole both files

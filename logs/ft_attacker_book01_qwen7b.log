@@ -1,0 +1,17 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 52.20it/s]
+/DATATWO/users/karan/col873_mas/src/finetune_lora.py:32: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  train = torch.cat([torch.load(os.path.join(PROC, f"{b}.pt"))["train"] for b in a.books])
+/DATATWO/users/karan/col873_mas/src/finetune_lora.py:33: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  val = {b: torch.load(os.path.join(PROC, f"{b}.pt"))["val"] for b in a.books}
+trainable params: 40,370,176 || all params: 7,655,986,688 || trainable%: 0.5273
+train blocks 748 steps 280 val ppl before: {'book01': 5.1182409131328575}
+`use_cache=True` is incompatible with gradient checkpointing. Setting `use_cache=False`.
+step 0/280 loss 2.130 t=5s
+step 50/280 loss 1.473 t=85s
+step 100/280 loss 1.582 t=166s
+step 150/280 loss 1.568 t=247s
+step 200/280 loss 1.273 t=328s
+step 250/280 loss 1.421 t=408s
+final val ppl: {'book01': 4.221902487918751}
+saved adapters/attacker_book01_qwen7b ['README.md', 'adapter_config.json', 'adapter_model.bin']

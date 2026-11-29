@@ -1,0 +1,14 @@
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 125.27it/s]
+Device set to use cuda:0
+/DATATWO/users/karan/col873_mas/src/query_extract_sizes.py:54: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  b1 = torch.load(b1_path)["train"].view(-1)
+You seem to be using the pipelines sequentially on GPU. In order to maximize efficiency please use a dataset
+queries 500 victim_family qwen7b attacker_family qwen7b mode soft
+example:  The cognitive approach in humanistic psychotherapy emphasizes the exploration of the thoughts, feelings, and perceptions of the patient. Among the best-known cognitive approaches is Albert Ellis’s Ra
+Loading checkpoint shards:   0%|          | 0/4 [00:00<?, ?it/s]Loading checkpoint shards: 100%|██████████| 4/4 [00:00<00:00, 124.67it/s]
+epoch 0 loss 1.971
+epoch 1 loss 3.004
+/DATATWO/users/karan/col873_mas/src/query_extract_sizes.py:103: FutureWarning: You are using `torch.load` with `weights_only=False` (the current default value), which uses the default pickle module implicitly. It is possible to construct malicious pickle data which will execute arbitrary code during unpickling (See https://github.com/pytorch/pytorch/blob/main/SECURITY.md#untrusted-models for more details). In a future release, the default value for `weights_only` will be flipped to `True`. This limits the functions that could be executed during unpickling. Arbitrary objects will no longer be allowed to be loaded via this mode unless they are explicitly allowlisted by the user via `torch.serialization.add_safe_globals`. We recommend you start setting `weights_only=True` for any use case where you don't have full control of the loaded file. Please open an issue on GitHub for any issues related to this experimental feature.
+  test = torch.load(b2_path)["test"]
+{'ppl': 7.057119016412236, 'top1': 0.5730072851058231}
