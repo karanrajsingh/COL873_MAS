@@ -1,13 +1,11 @@
 # How Secure is Your Specialized Knowledge?
 ### Weight-Stealing Attacks and Defenses in Multi-Agent LLM Systems
 
-This repository contains the full code, trained adapters, and experimental results for a study of
+This repository contains the full code and experimental results for a study of
 LoRA weight-stealing attacks between LangChain agents, the knowledge gain from merging a stolen
-adapter, and ten defense mechanisms (including a conversational social-engineering channel that
-defeats all of them).
+adapter, and ten defense mechanisms including a conversational social-engineering channel that
+defeats all of them.
 
-This README is written so that someone cloning the repo cold can set up the environment, reproduce
-any single experiment, and regenerate every table/figure. 
 ---
 
 ## 1. Repository layout
@@ -26,12 +24,6 @@ logs/                 stdout/stderr of every experiment run, plus human-readable
 sandbox/              Scratch filesystem the agents actually read/exfiltrate from during a run
 scripts/              Small, parameterized launcher scripts, one per experiment family (§5)
 ```
-
-Note: an ACL-format LaTeX report and its compiled PDF existed earlier in this project's history
-but have been removed from this snapshot of the repo. `src/make_report_tables.py` and
-`src/make_report_figures.py` (§7) still regenerate the underlying `report/tables/*.tex` and
-`report/figures/*` from whatever is in `results/`, in case you want to rebuild a paper around
-them with your own ACL template.
 
 ## 2. Environment setup
 
